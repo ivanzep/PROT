@@ -210,33 +210,15 @@ dialog .actions .left{margin-right:auto}
 #lsOpts label{display:flex;align-items:center;gap:4px;color:var(--ink)}
 #lsOpts input{width:auto;margin:0}
 #lsPages{margin:0 auto;width:max-content}
-.lsheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:.5in;color:#1f1d1a;margin:0 auto 24px}
-.ltitle{font-size:20px;font-weight:650;margin-bottom:.2in;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.ltitle small{font-size:11px;font-weight:400;color:#7a746b}
-.lblocks.two{columns:2;column-gap:.3in}
-.lt{width:100%;border-collapse:collapse;font-size:10.5pt;margin:0 0 .18in;break-inside:avoid;page-break-inside:avoid;table-layout:fixed}
-.lt.brk{break-before:page}
-.lt.brk:first-child{break-before:auto}
-.lt .lth th{text-align:left;border-bottom:1.5px solid #1f1d1a;padding:0 0 3px;font-weight:400}
-.lt .lth b{font-size:12.5pt}
-.lt .lth span{float:right;font-size:9pt;color:#7a746b;padding-top:3px}
-.lt .lch th{font-size:8pt;text-transform:uppercase;letter-spacing:.04em;color:#7a746b;text-align:left;padding:4px 4px 2px;font-weight:600}
-.lt td{padding:3px 4px;border-bottom:1px solid #e3ded5;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lt .c-seat{width:30px;text-align:right;color:#7a746b}
-.lt .c-check{width:32px;text-align:center}
-.lt .c-menu{width:88px}
-.lt .c-notes{width:28%}
-.lt .c-group{width:30%}
-.lt .tag{font-size:8.5pt;padding:1px 6px;border-radius:3px;font-weight:700}
-.lempty{color:#7a746b;font-style:italic}
-.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
-.lbox{display:inline-block;width:11px;height:11px;border:1px solid #1f1d1a;border-radius:2px;vertical-align:middle}
+.lpage{display:block;margin:0 auto 24px;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
+#lsCount{font-size:12px;color:var(--muted)}
 @media print{
   body.list-mode > *:not(#listOv){display:none!important}
   body.list-mode #listOv{display:block!important;position:static;background:none}
   body.list-mode #listOv .pv-bar{display:none}
   body.list-mode #lsPages{zoom:1!important;width:auto}
-  body.list-mode .lsheet{width:auto!important;min-height:0!important;box-shadow:none;padding:0;margin:0}
+  body.list-mode .lpage{box-shadow:none;margin:0;break-after:page}
+  body.list-mode .lpage:last-child{break-after:auto}
   body:not(.list-mode) #listOv{display:none!important}
 }
 @media print{
@@ -456,6 +438,7 @@ dialog .actions .left{margin-right:auto}
     <label>Paper <select id="lsPaper"></select></label>
     <label>Orientation <select id="lsOrient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
     <label>Order <select id="lsSort"><option value="seat">By seat</option><option value="name">By name</option></select></label>
+    <span id="lsCount"></span>
     <span class="spacer"></span>
     <button id="lsClose">Close</button>
     <button id="lsPrint">Print</button>
@@ -1724,32 +1707,132 @@ function listSummary(){
   const seated = state.guests.filter(g => g.table != null).length;
   return `Guest list by table · ${seated}/${state.guests.length} seated · ${mname(1)} ${menuCount(state.guests,1)} · ${mname(2)} ${menuCount(state.guests,2)}`;
 }
-function buildList(){
-  const o = lset(), d = listDims(), cols = listCols(), title = listTitle();
-  const cell = (k, r) => {
-    const g = r.g;
-    switch(k){
-      case 'seat': return r.seat ?? '';
-      case 'name': return escapeHtml(g.name);
-      case 'group': return g.group ? `${o.dot ? `<i class="ldot" style="background:${colorFor(g.group)}"></i>` : ''}${escapeHtml(g.group)}` : '';
-      case 'menu': return g.menu ? `<span class="tag m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : '';
-      case 'check': return '<span class="lbox"></span>';
-      default: return '';
-    }
+// One layout engine drives the on-screen preview (SVG pages), the browser print and the PDF, so all three paginate identically.
+class SvgPage {
+  constructor(wIn, hIn){ this.wIn = wIn; this.hIn = hIn; this.el = []; this.d = ''; this.fc = '#000'; this.fa = 1; this.sc = '#000'; this.lw = 1; this.dash = ''; }
+  fill(hex, a = 1){ this.fc = hex; this.fa = a; return this; }
+  stroke(hex, lw = 1, dash){ this.sc = hex; this.lw = lw; this.dash = dash || ''; return this; }
+  ellipsePath(cx, cy, rx, ry){ this.d += `M${cx+rx},${cy}A${rx},${ry} 0 1 0 ${cx-rx},${cy}A${rx},${ry} 0 1 0 ${cx+rx},${cy}Z`; return this; }
+  rrectPath(x, y, w, h, r){
+    r = Math.max(0, Math.min(r, w/2, h/2));
+    this.d += `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w},${y+r}V${y+h-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x},${y+h-r}V${y+r}A${r},${r} 0 0 1 ${x+r},${y}Z`;
+    return this;
+  }
+  line(x1, y1, x2, y2){ this.d += `M${x1},${y1}L${x2},${y2}`; return this.op('S'); }
+  rectStroke(x, y, w, h){ this.d += `M${x},${y}h${w}v${h}h${-w}Z`; return this.op('S'); }
+  op(mode){
+    if(mode !== 'B' && mode !== 'f' && mode !== 'S') return this;
+    const fill = mode === 'S' ? 'none' : this.fc, stroke = mode === 'f' ? 'none' : this.sc;
+    this.el.push(`<path d="${this.d}" fill="${fill}"${mode !== 'S' && this.fa < 1 ? ` fill-opacity="${this.fa}"` : ''} stroke="${stroke}" stroke-width="${this.lw}"${this.dash ? ` stroke-dasharray="${this.dash}"` : ''}/>`);
+    this.d = ''; return this;
+  }
+  text(s, x, top, size, { bold = false, color = '#1f1d1a', align = 'left', lineH } = {}){
+    if(!s) return;
+    const L = lineH || size*1.2, base = top + (L - size*1.117)/2 + size*.905;
+    const anchor = align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
+    this.el.push(`<text x="${x.toFixed(2)}" y="${base.toFixed(2)}" font-size="${size}"${bold ? ' font-weight="bold"' : ''} fill="${color}" text-anchor="${anchor}">${escapeHtml(s)}</text>`);
+  }
+  svg(){
+    return `<svg class="lpage" xmlns="http://www.w3.org/2000/svg" width="${this.wIn}in" height="${this.hIn}in" viewBox="0 0 ${this.wIn*DPI} ${this.hIn*DPI}" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/>${this.el.join('')}</svg>`;
+  }
+}
+PdfPage.prototype.line = function(x1, y1, x2, y2){ return this.op(`${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`); };
+PdfPage.prototype.rectStroke = function(x, y, w, h){ return this.op(`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`); };
+
+function layoutList(Page){
+  const o = lset(), d = listDims(), title = listTitle(), cols = listCols();
+  const m = .5*DPI, W = d.w*DPI - 2*m, H = d.h*DPI, bottom = H - m - 18;
+  const ncol = o.two ? 2 : 1, gap = .3*DPI, colW = (W - gap*(ncol-1))/ncol;
+  const HEAD = 20, CH = 14, AFTER = 14, LH = 12.5, PAD = 3;
+  // fixed widths for the small columns; name, group and notes share what's left
+  const mw = Math.max(textW('Menu', 8.5, true), textW(mshort(1), 9, true), textW(mshort(2), 9, true)) + 16;
+  const fixed = { seat:24, check:22, menu:mw };
+  const free = colW - cols.reduce((a, [k]) => a + (fixed[k] || 0), 0);
+  const share = { name:1, group:.75, notes:.7 }, tot = cols.reduce((a, [k]) => a + (share[k] || 0), 0);
+  const widths = cols.map(([k]) => fixed[k] ?? free*(share[k]/tot));
+  const wOf = k => widths[cols.findIndex(c => c[0] === k)];
+  // names and groups wrap instead of being cut off; the row grows to fit
+  const rowLines = r => {
+    const name = wrapText(r.g.name, 10, false, wOf('name') - 6);
+    const group = o.group && r.g.group ? wrapText(r.g.group, 9.5, false, wOf('group') - (o.dot ? 15 : 6)) : [];
+    return { name, group, h: Math.max(name.length, group.length, 1)*LH + PAD };
   };
-  const blocks = listBlocks().map(b => `<table class="lt${o.pageEach ? ' brk' : ''}">
-      <colgroup>${cols.map(([k]) => `<col class="c-${k}">`).join('')}</colgroup>
-      <thead><tr class="lth"><th colspan="${cols.length}"><b>${escapeHtml(b.name)}</b><span>${escapeHtml(b.sub.join(' · '))}</span></th></tr>
-      <tr class="lch">${cols.map(([k, l]) => `<th class="c-${k}">${l}</th>`).join('')}</tr></thead>
-      <tbody>${b.rows.length ? b.rows.map(r => `<tr>${cols.map(([k]) => `<td class="c-${k}">${cell(k, r)}</td>`).join('')}</tr>`).join('')
-        : `<tr><td colspan="${cols.length}" class="lempty">No guests</td></tr>`}</tbody></table>`).join('');
-  $('#lsPages').innerHTML = `<div class="lsheet" style="width:${d.w}in;min-height:${d.h}in">
-    ${title ? `<div class="ltitle">${escapeHtml(title)}<small>${escapeHtml(listSummary())}</small></div>` : ''}
-    <div class="lblocks${o.two ? ' two' : ''}">${blocks || '<p class="hint">Nothing to list.</p>'}</div></div>`;
+  const pages = [];
+  let pg, col, y, top;
+  const newPage = () => { pg = new Page(d.w, d.h); pages.push(pg); top = m + (pages.length === 1 ? pdfTitle(pg, title, listSummary(), m) : 0); col = 0; y = top; };
+  const nextCol = () => { col++; y = top; if(col >= ncol) newPage(); };
+  const x0 = () => m + col*(colW + gap);
+  const subFits = b => { const sub = b.sub.join(' · '); return !sub || textW(sub, 9) + textW(b.name + ' (cont.)', 12, true) + 16 <= colW; };
+  const subLines = b => subFits(b) ? [] : wrapText(b.sub.join(' · '), 9, false, colW);
+  const headH = b => HEAD + subLines(b).length*12 + CH;
+  const header = (b, cont) => {
+    const x = x0(), inline = subFits(b);
+    pg.text(fitText(b.name + (cont ? ' (cont.)' : ''), 12, true, inline ? colW*.6 : colW), x, y, 12, { bold:true, lineH:HEAD - 2 });
+    if(inline) pg.text(b.sub.join(' · '), x + colW, y + 3, 9, { color:'#7a746b', align:'right', lineH:14 });
+    else subLines(b).forEach((s, i) => pg.text(s, x, y + HEAD - 3 + i*12, 9, { color:'#7a746b', lineH:12 }));
+    y += subLines(b).length*12;
+    pg.stroke('#1f1d1a', 1).line(x, y + HEAD - 1, x + colW, y + HEAD - 1);
+    y += HEAD;
+    let cx = x;
+    cols.forEach(([k, l], i) => {
+      const w = widths[i];
+      if(k === 'check') pg.text('In', cx + w/2, y + 1, 8.5, { bold:true, color:'#7a746b', align:'center', lineH:12 });
+      else pg.text(l, k === 'seat' ? cx + w - 6 : cx + 3, y + 1, 8.5, { bold:true, color:'#7a746b', align: k === 'seat' ? 'right' : 'left', lineH:12 });
+      cx += w;
+    });
+    y += CH;
+  };
+  newPage();
+  listBlocks().forEach((b, bi) => {
+    if(o.pageEach && bi > 0) newPage();
+    const first = b.rows[0] ? rowLines(b.rows[0]).h : LH + PAD;
+    if(y + headH(b) + first > bottom && y > top) nextCol();
+    header(b, false);
+    if(!b.rows.length){ pg.text('No guests', x0() + 3, y, 10, { color:'#7a746b', lineH:LH + PAD }); y += LH + PAD + AFTER; return; }
+    for(const r of b.rows){
+      const L = rowLines(r);
+      if(y + L.h > bottom){ nextCol(); header(b, true); }
+      const x = x0(), g = r.g;
+      let cx = x;
+      cols.forEach(([k], i) => {
+        const w = widths[i], ty = y + PAD/2;
+        if(k === 'seat' && r.seat != null) pg.text(String(r.seat), cx + w - 6, ty, 10, { color:'#7a746b', align:'right', lineH:LH });
+        if(k === 'name') L.name.forEach((s, j) => pg.text(s, cx + 3, ty + j*LH, 10, { lineH:LH }));
+        if(k === 'group' && g.group){
+          let gx = cx + 3;
+          if(o.dot){ pg.fill(colorFor(g.group)); pg.ellipsePath(gx + 3.5, ty + LH/2, 3.5, 3.5); pg.op('f'); gx += 11; }
+          L.group.forEach((s, j) => pg.text(s, gx, ty + j*LH, 9.5, { color:'#3c3832', lineH:LH }));
+        }
+        if(k === 'menu' && g.menu){
+          const c = mcolor(g.menu), light = isLight(c), s = mshort(g.menu), tw = Math.min(textW(s, 9, true) + 8, w - 6);
+          pg.fill(c).stroke(light ? '#1f1d1a' : c, .75); pg.rrectPath(cx + 3, ty + 1.5, tw, LH - 3, 2); pg.op('B');
+          pg.text(fitText(s, 9, true, tw - 6), cx + 7, ty + 1.5, 9, { bold:true, color: light ? '#1f1d1a' : '#ffffff', lineH:LH - 3 });
+        }
+        if(k === 'check') pg.stroke('#1f1d1a', .8).rectStroke(cx + w/2 - 4.5, ty + LH/2 - 4.5, 9, 9);
+        cx += w;
+      });
+      pg.stroke('#e3ded5', .5).line(x, y + L.h, x + colW, y + L.h);
+      y += L.h;
+    }
+    y += AFTER;
+  });
+  pages.forEach((p, i) => p.text(`${title ? title + ' · ' : ''}Page ${i+1} of ${pages.length}`, d.w*DPI/2, H - m + 2, 8.5, { color:'#7a746b', align:'center', lineH:12 }));
+  return pages;
+}
+function buildList(){
+  const pages = layoutList(SvgPage), d = listDims();
+  $('#lsPages').innerHTML = pages.map(p => p.svg()).join('');
+  $('#lsCount').textContent = `${pages.length} page${pages.length > 1 ? 's' : ''} · ${PAPERS[lset().paper][0].split(' — ')[0]} ${lset().orient}`;
+  // whole pages at their real proportions, scaled down to the window width (never past 100%)
   const area = $('#lsArea');
-  $('#lsPages').style.zoom = Math.max(.3, Math.min(1, (area.clientWidth - 40)/(d.w*DPI)));
+  $('#lsPages').style.zoom = Math.max(.2, Math.min(1, (area.clientWidth - 40)/(d.w*DPI)));
   save();
 }
+function buildListPdf(){
+  const title = listTitle();
+  return assemblePdf(layoutList(PdfPage), title ? title + ' — guest list' : 'Guest list');
+}
+
 function openList(){
   const o = lset();
   const groups = {};
@@ -1770,7 +1853,7 @@ $('#lsPrint').onclick = () => {
   if(FRAMED){ toast('Printing is blocked here — open the page from the repo in its own browser tab'); return; }
   const d = listDims(), st = $('#pageStyle') || Object.assign(document.head.appendChild(document.createElement('style')), { id:'pageStyle' });
   const prev = st.textContent;
-  st.textContent = `@page{size:${d.w}in ${d.h}in;margin:.5in}`;
+  st.textContent = `@page{size:${d.w}in ${d.h}in;margin:0}`; // pages already include their margins
   document.body.classList.add('list-mode');
   const done = () => { document.body.classList.remove('list-mode'); st.textContent = prev; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
@@ -1782,81 +1865,6 @@ $('#lsPdf').onclick = async () => {
   await saveFile(`${fileBase()}-guest-list.pdf`, buildListPdf(), 'application/pdf');
 };
 window.addEventListener('resize', () => { if($('#listOv').classList.contains('open')) buildList(); });
-
-function buildListPdf(){
-  const o = lset(), d = listDims(), title = listTitle(), cols = listCols();
-  const m = .5*DPI, W = d.w*DPI - 2*m, H = d.h*DPI, bottom = H - m - 18;
-  const ncol = o.two ? 2 : 1, gap = .3*DPI, colW = (W - gap*(ncol-1))/ncol;
-  const ROW = 15, HEAD = 20, CH = 14, AFTER = 14;
-  // column widths: fixed small ones, the rest shared by name (and group/notes)
-  const mw = Math.max(textW('Menu', 8.5, true), textW(mshort(1), 9, true), textW(mshort(2), 9, true)) + 16;
-  const fixed = { seat:24, check:22, menu:mw };
-  let free = colW - cols.reduce((a, [k]) => a + (fixed[k] || 0), 0);
-  const share = { name:1, group: .75, notes: .8 }, tot = cols.reduce((a, [k]) => a + (share[k] || 0), 0);
-  const widths = cols.map(([k]) => fixed[k] ?? free*(share[k]/tot));
-  const pages = [];
-  let pg, col, y, top;
-  const newPage = () => {
-    pg = new PdfPage(d.w, d.h); pages.push(pg);
-    top = m + (pages.length === 1 ? pdfTitle(pg, title, listSummary(), m) : 0); col = 0; y = top;
-  };
-  const nextCol = () => { col++; y = top; if(col >= ncol) newPage(); };
-  const x0 = () => m + col*(colW + gap);
-  // the summary sits right of the table name when it fits, otherwise on its own line underneath
-  const subFits = b => { const sub = b.sub.join(' · '); return !sub || textW(sub, 9) + textW(b.name + ' (cont.)', 12, true) + 16 <= colW; };
-  const headH = b => (subFits(b) ? HEAD : HEAD + 13) + CH;
-  const header = (b, cont) => {
-    const x = x0(), sub = b.sub.join(' · '), inline = subFits(b);
-    pg.text(fitText(b.name + (cont ? ' (cont.)' : ''), 12, true, inline ? colW*.6 : colW), x, y, 12, { bold:true, lineH:HEAD - 2 });
-    if(inline) pg.text(sub, x + colW, y + 3, 9, { color:'#7a746b', align:'right', lineH:14 });
-    else { pg.text(fitText(sub, 9, false, colW), x, y + HEAD - 3, 9, { color:'#7a746b', lineH:12 }); y += 13; }
-    pg.stroke('#1f1d1a', 1).op(`${x.toFixed(2)} ${(y+HEAD-1).toFixed(2)} m ${(x+colW).toFixed(2)} ${(y+HEAD-1).toFixed(2)} l S`);
-    y += HEAD;
-    let cx = x;
-    cols.forEach(([k, l], i) => {
-      const w = widths[i];
-      if(k === 'check') pg.text('In', cx + w/2, y + 1, 8.5, { bold:true, color:'#7a746b', align:'center', lineH:12 });
-      else pg.text(l === '#' ? '#' : l, k === 'seat' ? cx + w - 6 : cx + 3, y + 1, 8.5, { bold:true, color:'#7a746b', align: k === 'seat' ? 'right' : 'left', lineH:12 });
-      cx += w;
-    });
-    y += CH;
-  };
-  newPage();
-  listBlocks().forEach((b, bi) => {
-    if(o.pageEach && bi > 0) newPage();
-    else if(y + headH(b) + ROW > bottom && y > top) nextCol();
-    header(b, false);
-    const rows = b.rows.length ? b.rows : [null];
-    rows.forEach(r => {
-      if(y + ROW > bottom){ nextCol(); header(b, true); }
-      const x = x0();
-      if(!r){ pg.text('No guests', x + 3, y, 10, { color:'#7a746b', lineH:ROW }); y += ROW; return; }
-      let cx = x;
-      cols.forEach(([k], i) => {
-        const w = widths[i], g = r.g;
-        if(k === 'seat' && r.seat != null) pg.text(String(r.seat), cx + w - 6, y, 10, { color:'#7a746b', align:'right', lineH:ROW });
-        if(k === 'name') pg.text(fitText(g.name, 10, false, w - 6), cx + 3, y, 10, { lineH:ROW });
-        if(k === 'group' && g.group){
-          let gx = cx + 3;
-          if(o.dot){ pg.fill(colorFor(g.group)); pg.ellipsePath(gx + 3.5, y + ROW/2, 3.5, 3.5); pg.op('f'); gx += 11; }
-          pg.text(fitText(g.group, 9.5, false, cx + w - gx - 4), gx, y, 9.5, { color:'#3c3832', lineH:ROW });
-        }
-        if(k === 'menu' && g.menu){
-          const c = mcolor(g.menu), light = isLight(c), s = mshort(g.menu), tw = textW(s, 9, true) + 8;
-          pg.fill(c).stroke(light ? '#1f1d1a' : c, .75); pg.rrectPath(cx + 3, y + 2.5, tw, ROW - 5, 2); pg.op('B');
-          pg.text(s, cx + 7, y + 2.5, 9, { bold:true, color: light ? '#1f1d1a' : '#ffffff', lineH:ROW - 5 });
-        }
-        if(k === 'check'){ pg.stroke('#1f1d1a', .8).op(`${(cx + w/2 - 4.5).toFixed(2)} ${(y + ROW/2 - 4.5).toFixed(2)} 9 9 re S`); }
-        cx += w;
-      });
-      pg.stroke('#e3ded5', .5).op(`${x.toFixed(2)} ${(y+ROW).toFixed(2)} m ${(x+colW).toFixed(2)} ${(y+ROW).toFixed(2)} l S`);
-      y += ROW;
-    });
-    y += AFTER;
-  });
-  pages.forEach((p, i) => p.text(`${title ? title + ' · ' : ''}Page ${i+1} of ${pages.length}`, d.w*DPI/2, H - m + 2, 8.5, { color:'#7a746b', align:'center', lineH:12 }));
-  return assemblePdf(pages, title ? title + ' — guest list' : 'Guest list');
-}
 
 async function exportPdf(){
   if(FRAMED){ toast('PDF export needs the page open in its own browser tab'); return; }
@@ -1889,7 +1897,8 @@ $('#pvPrint').onclick = () => {
   if(FRAMED){ toast('Printing is blocked here — open the page from the repo in its own browser tab'); return; }
   window.print();
 };
-window.addEventListener('beforeprint', () => { if(!$('#printOv').classList.contains('open')) buildPrint(); });
+// (skip while the guest list is printing — buildPrint would overwrite its @page size with the floor plan's)
+window.addEventListener('beforeprint', () => { if(!document.body.classList.contains('list-mode') && !$('#printOv').classList.contains('open')) buildPrint(); });
 window.addEventListener('resize', () => { if($('#printOv').classList.contains('open')) buildPrint(); });
 $('#pvPages').addEventListener('pointerdown', e => {
   const box = e.target.closest('.plan-box'); if(!box || e.button !== 0) return;

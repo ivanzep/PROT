@@ -30,7 +30,7 @@ Single-file, no-dependency web app for planning seat assignments for an event (b
 - **Include**: unseated guests, empty tables, hidden tables.
 - **Layout**: two columns, new page per table; order by seat or by name; paper size, orientation and title.
 
-**Export PDF** writes it as a vector PDF with page numbers (long tables continue onto the next column/page marked "(cont.)"); **Print** sends the same list to the browser's print dialog.
+The preview shows the real pages at the chosen paper size and orientation (page count next to the options). Long names and groups wrap onto a second line instead of being cut off; long tables continue onto the next column/page marked "(cont.)". **Export PDF** and **Print** produce exactly the pages shown.
 
 ## Saving files
 
