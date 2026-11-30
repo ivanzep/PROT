@@ -194,14 +194,6 @@ dialog .actions .left{margin-right:auto}
 .plan-box .table-top{cursor:inherit;box-shadow:none}
 .plan-box.hide-names .slabel{display:none}
 .plan-box .slabel{background:rgba(255,255,255,.85)}
-.glist{columns:3 2.3in;column-gap:.3in;font-size:10.5px}
-.glist .gt{break-inside:avoid;margin:0 0 .16in}
-.glist h4{margin:0 0 3px;font-size:12px;border-bottom:1px solid #1f1d1a;padding-bottom:2px;display:flex;justify-content:space-between;gap:6px}
-.glist h4 small{font-weight:400;color:#7a746b}
-.glist ol{margin:0;padding-left:18px}
-.glist li{padding:1px 0}
-.glist .m{font-size:9px;font-weight:700;border:1px solid #1f1d1a;border-radius:3px;padding:0 3px;margin-left:4px}
-.glist .m2{background:#1f1d1a;color:#fff}
 #listOv{position:fixed;inset:0;z-index:500;background:#d9d5ce;display:none;flex-direction:column}
 #listOv.open{display:flex}
 #lsOpts{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%}
@@ -210,6 +202,7 @@ dialog .actions .left{margin-right:auto}
 #lsOpts label{display:flex;align-items:center;gap:4px;color:var(--ink)}
 #lsOpts input{width:auto;margin:0}
 #lsPages{margin:0 auto;width:max-content}
+.sheet .lpage{box-shadow:none;margin:0}
 .lpage{display:block;margin:0 auto 24px;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
 #lsCount{font-size:12px;color:var(--muted)}
 @media print{
@@ -423,7 +416,7 @@ dialog .actions .left{margin-right:auto}
     <label>Margins <select id="pvMargin"><option value="0.25">0.25 in</option><option value="0.5">0.5 in</option><option value="0.75">0.75 in</option><option value="1">1 in</option></select></label>
     <span class="grp" title="Plan scale on the page — drag the plan to move it">Plan <button id="pvOut">−</button><span class="pct" id="pvPct">100%</span><button id="pvIn">+</button><button id="pvFit">Fit to page</button></span>
     <label><input type="checkbox" id="pvNames"> Names</label>
-    <label><input type="checkbox" id="pvList"> Guest list page</label>
+    <label title="Same layout and column choices as More → Guest list by table"><input type="checkbox" id="pvList"> Guest list pages</label> <button id="pvListOpts" style="padding:3px 8px;font-size:12px">List options…</button>
     <span class="spacer"></span>
     <button id="pvClose">Close</button>
     <button id="pvPrint">Print</button>
@@ -546,7 +539,7 @@ function applyMenuStyle(){
   st.textContent = menus().map(({ id:m }) => {
     const c = mcolor(m), light = isLight(c), ink = light ? '#1f1d1a' : '#fff';
     return `.mb.m${m}{background:${c};color:${ink};border-color:${light ? '#1f1d1a' : '#fff'}}
-.tag.m${m},.glist .m.m${m}{background:${c};color:${ink};border:1px solid ${light ? '#1f1d1a' : c}}`;
+.tag.m${m}{background:${c};color:${ink};border:1px solid ${light ? '#1f1d1a' : c}}`;
   }).join('\n');
 }
 const mname = id => (menuById(id)?.name || '').trim() || 'Menu';
@@ -1433,16 +1426,6 @@ function zoomPrint(f){
   p.ox = cx - (cx - p.ox)*ns/p.scale; p.oy = cy - (cy - p.oy)*ns/p.scale; p.scale = ns; p.fit = false;
   buildPrint();
 }
-function guestListHTML(){
-  let html = visTables().map(t => {
-    const gs = tableGuests(t.id);
-    return `<div class="gt"><h4>${escapeHtml(t.name)} <small>${gs.length}/${t.seats} · ${mcounts(gs)}</small></h4>
-      ${gs.length ? `<ol>${gs.map(g => `<li value="${g.seat+1}">${escapeHtml(g.name)}${validMenu(g) ? `<span class="m m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}</li>`).join('')}</ol>` : '<div style="color:#7a746b">—</div>'}</div>`;
-  }).join('');
-  const un = state.guests.filter(g => g.table == null);
-  if(un.length) html += `<div class="gt"><h4>Unseated <small>${un.length}</small></h4><ol>${un.map(g => `<li>${escapeHtml(g.name)}${validMenu(g) ? `<span class="m m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}</li>`).join('')}</ol></div>`;
-  return html;
-}
 function buildPrint(){
   const p = pset(), d = pageDims(), b = planBounds(), box = boxDims(), title = printTitle();
   if(p.fit) fitPrint();
@@ -1461,7 +1444,7 @@ function buildPrint(){
         </div>
       </div>
     </div></div>`;
-  if(p.list) html += `<div class="sheet flow" style="${sheet};min-height:${d.h}in">${head('Guest list by table')}<div class="glist">${guestListHTML()}</div></div>`;
+  if(p.list) html += layoutList(SvgPage, { dims:d, margin:p.margin, title, pageOffset:1 }).map(pg => `<div class="sheet" style="width:${d.w}in;height:${d.h}in;padding:0">${pg.svg()}</div>`).join('');
   $('#pvPages').innerHTML = html;
   $('#pvPct').textContent = Math.round(p.scale*100) + '%';
   $('#pvFit').classList.toggle('on', p.fit);
@@ -1596,41 +1579,6 @@ function drawPlanPdf(pg, names){
     });
   }
 }
-function guestListPdf(pages, d, p, title){
-  const m = p.margin*DPI, W = d.w*DPI, H = d.h*DPI, gap = .3*DPI, cols = Math.max(1, Math.min(3, Math.floor((W - 2*m + gap)/(2.3*DPI + gap))));
-  const colW = (W - 2*m - gap*(cols-1))/cols, LH = 14, HEAD = 20, AFTER = .16*DPI;
-  const blocks = visTables().map(t => ({ title:t.name, sub:`${tableGuests(t.id).length}/${t.seats} · ${mcountsText(tableGuests(t.id))}`,
-    rows: tableGuests(t.id).map(g => ({ n:g.seat+1, g })) }));
-  const un = state.guests.filter(g => g.table == null);
-  if(un.length) blocks.push({ title:'Unseated', sub:String(un.length), rows:un.map((g, i) => ({ n:i+1, g })) });
-  let pg, col, y, top;
-  const newPage = () => { pg = new PdfPage(d.w, d.h); pages.push(pg); top = m + pdfTitle(pg, title, 'Guest list by table', m); col = 0; y = top; };
-  newPage();
-  for(const b of blocks){
-    const h = HEAD + Math.max(1, b.rows.length)*LH;
-    if(y + h > H - m && y > top){ col++; y = top; if(col >= cols) newPage(); }
-    const x = m + col*(colW + gap);
-    pg.text(fitText(b.title, 12, true, colW*.55), x, y, 12, { bold:true, lineH:16 });
-    pg.text(fitText(b.sub, 10, false, colW*.45), x + colW, y + 2, 10, { color:'#7a746b', align:'right', lineH:14 });
-    pg.stroke('#1f1d1a', 1).op(`${x.toFixed(2)} ${(y+17).toFixed(2)} m ${(x+colW).toFixed(2)} ${(y+17).toFixed(2)} l S`);
-    let ry = y + HEAD;
-    if(!b.rows.length){ pg.text('—', x + 18, ry, 10.5, { color:'#7a746b', lineH:LH }); ry += LH; }
-    for(const { n, g } of b.rows){
-      pg.text(`${n}.`, x + 15, ry, 10.5, { align:'right', lineH:LH });
-      let nm = g.name, tag = validMenu(g) ? mshort(g.menu) : '';
-      const tagW = tag ? textW(tag, 9, true) + 8 : 0;
-      nm = fitText(nm, 10.5, false, colW - 18 - (tag ? tagW + 6 : 0));
-      pg.text(nm, x + 18, ry, 10.5, { lineH:LH });
-      if(tag){
-        const c = mcolor(g.menu), light = isLight(c), tx = x + 18 + textW(nm, 10.5) + 4;
-        pg.fill(c).stroke(light ? '#1f1d1a' : c, .75); pg.rrectPath(tx, ry + 2, tagW, LH - 4, 2); pg.op('B');
-        pg.text(tag, tx + 4, ry + 2, 9, { bold:true, color: light ? '#1f1d1a' : '#ffffff', lineH:LH - 4 });
-      }
-      ry += LH;
-    }
-    y = ry + AFTER;
-  }
-}
 function buildPdf(){
   const p = pset(), d = pageDims(), b = planBounds(), box = boxDims(), title = printTitle();
   if(p.fit) fitPrint();
@@ -1641,7 +1589,7 @@ function buildPdf(){
   pg.op(`1 0 0 1 ${(m + p.ox).toFixed(2)} ${(m + th + p.oy).toFixed(2)} cm ${p.scale.toFixed(5)} 0 0 ${p.scale.toFixed(5)} 0 0 cm 1 0 0 1 ${(-b.x0).toFixed(2)} ${(-b.y0).toFixed(2)} cm`);
   drawPlanPdf(pg, p.names);
   pg.op('Q');
-  if(p.list) guestListPdf(pages, d, p, title);
+  if(p.list) pages.push(...layoutList(PdfPage, { dims:d, margin:p.margin, title, pageOffset:1 }));
   return assemblePdf(pages, title || 'Seating plan');
 }
 function assemblePdf(pages, docTitle){
@@ -1749,9 +1697,10 @@ class SvgPage {
 PdfPage.prototype.line = function(x1, y1, x2, y2){ return this.op(`${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`); };
 PdfPage.prototype.rectStroke = function(x, y, w, h){ return this.op(`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`); };
 
-function layoutList(Page){
-  const o = lset(), d = listDims(), title = listTitle(), cols = listCols();
-  const m = .5*DPI, W = d.w*DPI - 2*m, H = d.h*DPI, bottom = H - m - 18;
+// opts (used by the floor-plan print): { dims, margin (in), title, pageOffset/pageTotalExtra for the footer numbering }
+function layoutList(Page, opts = {}){
+  const o = lset(), d = opts.dims || listDims(), title = opts.title ?? listTitle(), cols = listCols();
+  const m = (opts.margin ?? .5)*DPI, W = d.w*DPI - 2*m, H = d.h*DPI, bottom = H - m - 18;
   const ncol = o.two ? 2 : 1, gap = .3*DPI, colW = (W - gap*(ncol-1))/ncol;
   const HEAD = 20, CH = 14, AFTER = 14, LH = 12.5, PAD = 3;
   // fixed widths for the small columns; name, group and notes share what's left
@@ -1826,7 +1775,7 @@ function layoutList(Page){
     }
     y += AFTER;
   });
-  pages.forEach((p, i) => p.text(`${title ? title + ' · ' : ''}Page ${i+1} of ${pages.length}`, d.w*DPI/2, H - m + 2, 8.5, { color:'#7a746b', align:'center', lineH:12 }));
+  pages.forEach((p, i) => p.text(`${title ? title + ' · ' : ''}Page ${i + 1 + (opts.pageOffset || 0)} of ${pages.length + (opts.pageOffset || 0)}`, d.w*DPI/2, H - m + 2, 8.5, { color:'#7a746b', align:'center', lineH:12 }));
   return pages;
 }
 function buildList(){
@@ -1902,6 +1851,7 @@ $('#pvIn').onclick  = () => zoomPrint(1.15);
 $('#pvOut').onclick = () => zoomPrint(1/1.15);
 $('#pvFit').onclick = () => { fitPrint(); buildPrint(); };
 $('#pvPdf').onclick = exportPdf;
+$('#pvListOpts').onclick = () => { $('#printOv').classList.remove('open'); openList(); };
 $('#pvClose').onclick = () => $('#printOv').classList.remove('open');
 $('#pvPrint').onclick = () => {
   if(FRAMED){ toast('Printing is blocked here — open the page from the repo in its own browser tab'); return; }
