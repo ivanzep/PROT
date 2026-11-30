@@ -291,7 +291,7 @@ dialog .actions .left{margin-right:auto}
     </div>
     <div class="side-sec">
       <h2 style="display:flex;align-items:center">Menu <small style="text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px">— tap to highlight</small>
-        <button id="menuRenameBtn" style="margin-left:auto;padding:2px 8px;font-size:12px;text-transform:none;letter-spacing:0">Rename</button></h2>
+        <button id="menuRenameBtn" style="margin-left:auto;padding:2px 8px;font-size:12px;text-transform:none;letter-spacing:0">Edit</button></h2>
       <div class="legend" id="menuLegend"></div>
     </div>
     <div class="side-sec">
@@ -348,7 +348,7 @@ dialog .actions .left{margin-right:auto}
 <dialog id="bulkDlg">
   <form method="dialog" id="bulkForm">
     <h3>Add guests</h3>
-    <p class="hint" style="margin-top:0">One guest per line. Optional columns, comma or tab separated: <b>Name, Group, Table, Menu</b> (Menu = 1, 2 or the menu's name). Use <b>More → Download guest CSV template</b> to start from a blank sheet. Paste straight from Excel / Google Sheets. A header row is detected automatically. A Table name that doesn't exist yet is created.</p>
+    <p class="hint" style="margin-top:0">One guest per line. Optional columns, comma or tab separated: <b>Name, Group, Table, Menu</b> (Menu = the menu's name or its number, e.g. 1 or 2). Use <b>More → Download guest CSV template</b> to start from a blank sheet. Paste straight from Excel / Google Sheets. A header row is detected automatically. A Table name that doesn't exist yet is created.</p>
     <textarea id="bulkText" placeholder="Maria Lopez, Bride family, Table 1, 2&#10;John Smith, Work, , 1&#10;Ana Torres"></textarea>
     <div class="row" style="margin-top:8px;align-items:center">
       <button type="button" id="bulkFileBtn">Choose CSV file…</button>
@@ -381,10 +381,10 @@ dialog .actions .left{margin-right:auto}
 <dialog id="menuDlg">
   <form method="dialog">
     <h3>Menus</h3>
-    <p class="hint" style="margin-top:0">Names and badge colors are shown on cards, tables, the print-out and the CSV export. Keep them short (e.g. Beef / Fish) — long names are shortened on the floor plan.</p>
-    <label>Menu 1</label><div class="row"><input id="menu1Name" maxlength="40" style="flex:1"><input type="color" id="menu1Color" class="ins-color" style="width:52px;flex:none"></div>
-    <label>Menu 2</label><div class="row"><input id="menu2Name" maxlength="40" style="flex:1"><input type="color" id="menu2Color" class="ins-color" style="width:52px;flex:none"></div>
-    <div class="actions"><button type="button" class="left" id="menuReset">Reset</button><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div>
+    <p class="hint" style="margin-top:0">Add, remove, rename and recolor menus. Names and badge colors show on cards, tables, the print-out and the CSV export; the seat badge shows the menu's number. Keep them short (e.g. Beef / Fish) — long names are shortened on the floor plan.</p>
+    <div id="menuRows"></div>
+    <button type="button" id="menuAdd" style="margin-top:8px">+ Add menu</button>
+    <div class="actions"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div>
   </form>
 </dialog>
 
@@ -516,13 +516,21 @@ function seatGuest(gid, tid, seat){
 }
 function unseat(gid){ const g = guestById(gid); if(g){ g.table = null; g.seat = null; } }
 
-const DEFAULT_MENUS = ['Menu 1','Menu 2'];
-function menuNames(){
-  if(!Array.isArray(state.menuNames) || state.menuNames.length !== 2) state.menuNames = DEFAULT_MENUS.slice();
-  return state.menuNames;
+// menus are a list the user can grow/shrink: [{id, name, color}]; guests store the menu's id (ids never reused)
+const MENU_PALETTE = ['#ffffff','#1f1d1a','#c8553d','#2f6f9f','#3f8f5a','#d39a1f','#8e5cae','#2a9d8f','#c2457a','#7a6c5d'];
+function menus(){
+  if(!Array.isArray(state.menus)){
+    // migrate plans from when there were exactly two menus (menuNames / menuColors)
+    const n = state.menuNames || [], c = state.menuColors || [];
+    state.menus = [1,2].map(i => ({ id:i, name:(n[i-1] || '').trim() || `Menu ${i}`, color:c[i-1] || MENU_PALETTE[i-1] }));
+    state.nextMenuId = 3; delete state.menuNames; delete state.menuColors;
+  }
+  return state.menus;
 }
-const DEFAULT_MENU_COLORS = ['#ffffff','#1f1d1a'];
-const mcolor = m => (Array.isArray(state.menuColors) && state.menuColors[m-1]) || DEFAULT_MENU_COLORS[m-1];
+const menuById = id => menus().find(m => m.id === id);
+const validMenu = g => g.menu != null && !!menuById(g.menu);
+const mindex = id => menus().findIndex(m => m.id === id) + 1;   // badge number = position in the list
+const mcolor = id => menuById(id)?.color || '#888888';
 function isLight(hex){
   const n = parseInt(String(hex).replace('#',''), 16);
   const r = n>>16 & 255, g = n>>8 & 255, b = n & 255;
@@ -535,21 +543,24 @@ function hexA(hex, a){
 function applyMenuStyle(){
   let st = document.getElementById('menuStyle');
   if(!st){ st = document.createElement('style'); st.id = 'menuStyle'; document.head.appendChild(st); }
-  st.textContent = [1,2].map(m => {
+  st.textContent = menus().map(({ id:m }) => {
     const c = mcolor(m), light = isLight(c), ink = light ? '#1f1d1a' : '#fff';
     return `.mb.m${m}{background:${c};color:${ink};border-color:${light ? '#1f1d1a' : '#fff'}}
 .tag.m${m},.glist .m.m${m}{background:${c};color:${ink};border:1px solid ${light ? '#1f1d1a' : c}}`;
   }).join('\n');
 }
-const mname = m => (menuNames()[m-1] || '').trim() || DEFAULT_MENUS[m-1];
-const mshort = m => { const n = mname(m); return n.length > 12 ? n.slice(0, 11) + '…' : n; };
-const mcounts = list => `${escapeHtml(mshort(1))} ${menuCount(list,1)} · ${escapeHtml(mshort(2))} ${menuCount(list,2)}`;
+const mname = id => (menuById(id)?.name || '').trim() || 'Menu';
+const mshort = id => { const n = mname(id); return n.length > 12 ? n.slice(0, 11) + '…' : n; };
+// "Beef 4 · Fish 6 · Veg 1" — plain text (PDF) or escaped (HTML)
+const mcountsText = list => menus().map(m => `${mshort(m.id)} ${menuCount(list, m.id)}`).join(' · ');
+const mcounts = list => escapeHtml(mcountsText(list));
 function parseMenu(v){
   v = String(v ?? '').trim().toLowerCase();
   if(!v) return null;
-  for(const m of [1,2]) if(v === mname(m).toLowerCase()) return m;
-  if(/(^|\D)1(\D|$)|^one$|^uno$/.test(v)) return 1;
-  if(/(^|\D)2(\D|$)|^two$|^dos$/.test(v)) return 2;
+  const byName = menus().find(m => m.name.trim().toLowerCase() === v);
+  if(byName) return byName.id;
+  const n = /^(?:menu\s*)?(\d+)$/.exec(v);       // "2" or "Menu 2" = the 2nd menu in the list
+  if(n && menus()[+n[1] - 1]) return menus()[+n[1] - 1].id;
   return null;
 }
 const menuLabel = m => m ? mname(m) : 'No menu';
@@ -711,9 +722,9 @@ function renderStats(){
     `<span class="stat${total-seated ? ' warn' : ''}"><b>${total-seated}</b> unseated</span>` +
     `<span class="stat"><b>${state.tables.length}</b> tables · <b>${cap}</b> seats</span>` +
     (short > 0 ? `<span class="stat warn">need <b>${short}</b> more seats</span>` : '') +
-    (total ? `<span class="stat">${escapeHtml(mshort(1))} <b>${menuCount(state.guests,1)}</b> · ${escapeHtml(mshort(2))} <b>${menuCount(state.guests,2)}</b>${menuCount(state.guests,0) ? ` · not chosen <b>${menuCount(state.guests,0)}</b>` : ''}</span>` : '');
+    (total ? `<span class="stat">${menus().map(m => `${escapeHtml(mshort(m.id))} <b>${menuCount(state.guests, m.id)}</b>`).join(' · ')}${menuCount(state.guests,0) ? ` · not chosen <b>${menuCount(state.guests,0)}</b>` : ''}</span>` : '');
 }
-const menuCount = (list, m) => list.filter(g => (g.menu||0) === m).length;
+const menuCount = (list, m) => list.filter(g => m === 0 ? !validMenu(g) : g.menu === m).length;
 function groupList(){
   const s = new Set(state.guests.map(g => g.group).filter(Boolean));
   return [...s].sort((a,b) => a.localeCompare(b));
@@ -729,7 +740,7 @@ function renderLegend(){
   };
   let html = groups.map(g => chip(g, g, colorFor(g))).join('');
   if(hasUngrouped) html += chip('', 'No group', colorFor(''));
-  const ml = [1,2,0].map(m => {
+  const ml = [...menus().map(m => m.id), 0].map(m => {
     const n = menuCount(state.guests, m);
     if(!m && !n) return '';
     return `<span class="chip mchip${ui.focusMenu === m ? ' active' : ''}" data-menu="${m}">${m ? `<input type="color" class="sw" value="${mcolor(m)}" data-mcolor="${m}" title="Change color">` : '<i class="mb" style="position:static;background:#ddd;color:#555;border-color:#bbb">–</i>'}${escapeHtml(menuLabel(m))} <small>${n}</small></span>`;
@@ -737,7 +748,7 @@ function renderLegend(){
   $('#menuLegend').innerHTML = ml;
   $('#legend').innerHTML = html || '<span class="hint" style="margin:0">Give guests a group (family, friends, work…) to color-code them.</span>';
 }
-const dimmed = g => (ui.focusGroup != null && (g.group||'') !== ui.focusGroup) || (ui.focusMenu != null && (g.menu||0) !== ui.focusMenu);
+const dimmed = g => (ui.focusGroup != null && (g.group||'') !== ui.focusGroup) || (ui.focusMenu != null && (validMenu(g) ? g.menu : 0) !== ui.focusMenu);
 function renderPool(){
   const q = ui.search.trim().toLowerCase();
   let list = state.guests.filter(g => ui.view === 'all' || g.table == null);
@@ -759,7 +770,7 @@ function renderPool(){
     }
     const t = g.table != null ? tableById(g.table) : null;
     html += `<div class="card${dimmed(g)?' dim':''}" data-guest="${g.id}" style="border-left-color:${colorFor(g.group)}">
-      <span class="nm">${escapeHtml(g.name)}</span>${g.menu ? `<span class="tag m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}${t ? `<span class="tag">${escapeHtml(t.name)}</span>` : ''}</div>`;
+      <span class="nm">${escapeHtml(g.name)}</span>${validMenu(g) ? `<span class="tag m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}${t ? `<span class="tag">${escapeHtml(t.name)}</span>` : ''}</div>`;
   }
   $('#pool').innerHTML = html;
 }
@@ -780,7 +791,7 @@ function tablesHTML(live){
     geo.seats.forEach((p, i) => {
       const g = occupant(t.id, i);
       if(g){
-        html += `<div class="seat taken${dim(g)}" ${live ? `data-guest="${g.id}" data-seat="${i}" data-seat-table="${t.id}"` : ''} title="${escapeHtml(g.name)}${g.group ? ' — ' + escapeHtml(g.group) : ''}${g.menu ? ' — ' + escapeHtml(mname(g.menu)) : ''}" style="left:${p.x}px;top:${p.y}px;background:${colorFor(g.group)}">${escapeHtml(initials(g.name))}${g.menu ? `<span class="mb m${g.menu}">${g.menu}</span>` : ''}</div>`;
+        html += `<div class="seat taken${dim(g)}" ${live ? `data-guest="${g.id}" data-seat="${i}" data-seat-table="${t.id}"` : ''} title="${escapeHtml(g.name)}${g.group ? ' — ' + escapeHtml(g.group) : ''}${validMenu(g) ? ' — ' + escapeHtml(mname(g.menu)) : ''}" style="left:${p.x}px;top:${p.y}px;background:${colorFor(g.group)}">${escapeHtml(initials(g.name))}${validMenu(g) ? `<span class="mb m${g.menu}">${mindex(g.menu)}</span>` : ''}</div>`;
         const l = geo.labels[i];
         html += `<div class="slabel${dim(g)}" style="${labelStyle(l)}">${escapeHtml(g.name)}</div>`;
       } else {
@@ -890,7 +901,7 @@ function renderInspector(){
 function inspectorList(t){
   const gs = tableGuests(t.id);
   return `<label>Guests · ${gs.length}/${t.seats} · ${mcounts(gs)}</label>` + (gs.length
-    ? `<ul class="ilist">${gs.map(g => `<li><em>${g.seat+1}</em><i style="background:${colorFor(g.group)}"></i><span>${escapeHtml(g.name)}</span><button data-ins="menu" data-gid="${g.id}" title="Tap to switch menu" class="${g.menu ? 'on' : ''}">${g.menu ? escapeHtml(mshort(g.menu)) : 'Menu?'}</button><button data-ins="unseat" data-gid="${g.id}" title="Back to list">↩</button></li>`).join('')}</ul>`
+    ? `<ul class="ilist">${gs.map(g => `<li><em>${g.seat+1}</em><i style="background:${colorFor(g.group)}"></i><span>${escapeHtml(g.name)}</span><button data-ins="menu" data-gid="${g.id}" title="Tap to switch menu" class="${validMenu(g) ? 'on' : ''}">${validMenu(g) ? escapeHtml(mshort(g.menu)) : 'Menu?'}</button><button data-ins="unseat" data-gid="${g.id}" title="Back to list">↩</button></li>`).join('')}</ul>`
     : `<p class="hint">Drag guest cards onto this table or a specific seat.</p>`);
 }
 
@@ -1147,7 +1158,7 @@ function exportCsv(){
     (a.table == null) - (b.table == null) || (order.get(a.table) ?? 0) - (order.get(b.table) ?? 0) || (a.seat ?? 0) - (b.seat ?? 0) || a.name.localeCompare(b.name));
   const out = [['Table','Seat','Name','Group','Menu']].concat(rows.map(g => {
     const t = g.table != null ? tableById(g.table) : null;
-    return [t ? t.name : 'Unseated', t ? g.seat + 1 : '', g.name, g.group || '', g.menu ? mname(g.menu) : ''];
+    return [t ? t.name : 'Unseated', t ? g.seat + 1 : '', g.name, g.group || '', validMenu(g) ? mname(g.menu) : ''];
   }));
   saveFile(`${fileBase()}-seating.csv`, '\ufeff' + out.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
 }
@@ -1276,8 +1287,7 @@ function setSwatch(el){
     const k = el.dataset.gcolor;
     if(k) state.groupColors[k] = el.value; else state.ungroupedColor = el.value;
   } else if(el.dataset.mcolor){
-    const m = +el.dataset.mcolor;
-    state.menuColors = [mcolor(1), mcolor(2)]; state.menuColors[m-1] = el.value;
+    const m = menuById(+el.dataset.mcolor); if(m) m.color = el.value;
   } else return false;
   return true;
 }
@@ -1371,7 +1381,7 @@ $('#inspector').addEventListener('click', async e => {
   switch(b.dataset.ins){
     case 'close': ui.selectedTable = null; break;
     case 'unseat': unseat(b.dataset.gid); break;
-    case 'menu': { const g = guestById(b.dataset.gid); if(g) g.menu = g.menu === 1 ? 2 : g.menu === 2 ? null : 1; break; }
+    case 'menu': { const g = guestById(b.dataset.gid); if(g){ const ids = menus().map(m => m.id), i = validMenu(g) ? ids.indexOf(g.menu) : -1; g.menu = i + 1 < ids.length ? ids[i + 1] : null; } break; }
     case 'clearT': tableGuests(t.id).forEach(g => unseat(g.id)); break;
     case 'dup': { const n = addTable({ seats:t.seats, shape:t.shape }); ui.selectedTable = n.id; render(); scrollToTable(n); return; }
     case 'del':
@@ -1427,10 +1437,10 @@ function guestListHTML(){
   let html = visTables().map(t => {
     const gs = tableGuests(t.id);
     return `<div class="gt"><h4>${escapeHtml(t.name)} <small>${gs.length}/${t.seats} · ${mcounts(gs)}</small></h4>
-      ${gs.length ? `<ol>${gs.map(g => `<li value="${g.seat+1}">${escapeHtml(g.name)}${g.menu ? `<span class="m m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}</li>`).join('')}</ol>` : '<div style="color:#7a746b">—</div>'}</div>`;
+      ${gs.length ? `<ol>${gs.map(g => `<li value="${g.seat+1}">${escapeHtml(g.name)}${validMenu(g) ? `<span class="m m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}</li>`).join('')}</ol>` : '<div style="color:#7a746b">—</div>'}</div>`;
   }).join('');
   const un = state.guests.filter(g => g.table == null);
-  if(un.length) html += `<div class="gt"><h4>Unseated <small>${un.length}</small></h4><ol>${un.map(g => `<li>${escapeHtml(g.name)}${g.menu ? `<span class="m m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}</li>`).join('')}</ol></div>`;
+  if(un.length) html += `<div class="gt"><h4>Unseated <small>${un.length}</small></h4><ol>${un.map(g => `<li>${escapeHtml(g.name)}${validMenu(g) ? `<span class="m m${g.menu}">${escapeHtml(mshort(g.menu))}</span>` : ''}</li>`).join('')}</ol></div>`;
   return html;
 }
 function buildPrint(){
@@ -1443,7 +1453,7 @@ function buildPrint(){
   const head = sub => title ? `<div class="sheet-title">${escapeHtml(title)}<small>${sub}</small></div>` : '';
   const sheet = `width:${d.w}in;padding:${p.margin}in`;
   let html = `<div class="sheet" style="${sheet};height:${d.h}in">
-    ${head(`${state.tables.length} tables · ${seated}/${state.guests.length} seated · ${escapeHtml(mname(1))}: ${menuCount(state.guests,1)} · ${escapeHtml(mname(2))}: ${menuCount(state.guests,2)}`)}
+    ${head(`${state.tables.length} tables · ${seated}/${state.guests.length} seated · ${mcounts(state.guests)}`)}
     <div class="plan-box${p.names ? '' : ' hide-names'}" style="width:${box.w}px;height:${box.h}px">
       <div class="plan-inner" style="left:${p.ox}px;top:${p.oy}px">
         <div class="plan-zoom" style="width:${b.w}px;height:${b.h}px;zoom:${p.scale}">
@@ -1556,7 +1566,7 @@ function drawPlanPdf(pg, names){
     if(t.shape === 'rect') pg.rrectPath(t.x - geo.w/2, t.y - geo.h/2, geo.w, geo.h, 10); else pg.ellipsePath(t.x, t.y, geo.w/2, geo.h/2);
     pg.op('B');
     const rows = [[fitText(t.name, 13, true, geo.w*.85), 13, true, '#1f1d1a', 17.5], [`${gs.length}/${t.seats}`, 11, gs.length >= t.seats, gs.length >= t.seats ? '#2f5d50' : '#7a746b', 15]];
-    if(gs.length) rows.push([fitText(`${mshort(1)} ${menuCount(gs,1)} · ${mshort(2)} ${menuCount(gs,2)}`, 10, false, geo.w*.9), 10, false, '#7a746b', 14.5]);
+    if(gs.length) rows.push([fitText(mcountsText(gs), 10, false, geo.w*.9), 10, false, '#7a746b', 14.5]);
     let y = t.y - rows.reduce((a, r) => a + r[4], 0)/2;
     rows.forEach(([s, size, bold, color, L]) => { pg.text(s, t.x, y, size, { bold, color, align:'center', lineH:L }); y += L; });
     geo.seats.forEach((p, i) => {
@@ -1568,10 +1578,10 @@ function drawPlanPdf(pg, names){
       }
       pg.fill(colorFor(g.group)); pg.ellipsePath(sx, sy, 15, 15); pg.op('f');
       pg.text(initials(g.name), sx, sy - 6.5, 11, { bold:true, color:'#ffffff', align:'center', lineH:13 });
-      if(g.menu){
+      if(validMenu(g)){
         const c = mcolor(g.menu), light = isLight(c);
         pg.fill(c).stroke(light ? '#1f1d1a' : '#ffffff', 1); pg.ellipsePath(sx + 12.5, sy + 12.5, 7, 7); pg.op('B');
-        pg.text(String(g.menu), sx + 12.5, sy + 12.5 - 5.5, 9, { bold:true, color: light ? '#1f1d1a' : '#ffffff', align:'center', lineH:11 });
+        pg.text(String(mindex(g.menu)), sx + 12.5, sy + 12.5 - 5.5, 9, { bold:true, color: light ? '#1f1d1a' : '#ffffff', align:'center', lineH:11 });
       }
       if(names){
         const l = geo.labels[i], L = 10.5*1.15;
@@ -1589,7 +1599,7 @@ function drawPlanPdf(pg, names){
 function guestListPdf(pages, d, p, title){
   const m = p.margin*DPI, W = d.w*DPI, H = d.h*DPI, gap = .3*DPI, cols = Math.max(1, Math.min(3, Math.floor((W - 2*m + gap)/(2.3*DPI + gap))));
   const colW = (W - 2*m - gap*(cols-1))/cols, LH = 14, HEAD = 20, AFTER = .16*DPI;
-  const blocks = visTables().map(t => ({ title:t.name, sub:`${tableGuests(t.id).length}/${t.seats} · ${mshort(1)} ${menuCount(tableGuests(t.id),1)} · ${mshort(2)} ${menuCount(tableGuests(t.id),2)}`,
+  const blocks = visTables().map(t => ({ title:t.name, sub:`${tableGuests(t.id).length}/${t.seats} · ${mcountsText(tableGuests(t.id))}`,
     rows: tableGuests(t.id).map(g => ({ n:g.seat+1, g })) }));
   const un = state.guests.filter(g => g.table == null);
   if(un.length) blocks.push({ title:'Unseated', sub:String(un.length), rows:un.map((g, i) => ({ n:i+1, g })) });
@@ -1607,7 +1617,7 @@ function guestListPdf(pages, d, p, title){
     if(!b.rows.length){ pg.text('—', x + 18, ry, 10.5, { color:'#7a746b', lineH:LH }); ry += LH; }
     for(const { n, g } of b.rows){
       pg.text(`${n}.`, x + 15, ry, 10.5, { align:'right', lineH:LH });
-      let nm = g.name, tag = g.menu ? mshort(g.menu) : '';
+      let nm = g.name, tag = validMenu(g) ? mshort(g.menu) : '';
       const tagW = tag ? textW(tag, 9, true) + 8 : 0;
       nm = fitText(nm, 10.5, false, colW - 18 - (tag ? tagW + 6 : 0));
       pg.text(nm, x + 18, ry, 10.5, { lineH:LH });
@@ -1626,7 +1636,7 @@ function buildPdf(){
   if(p.fit) fitPrint();
   const seated = state.guests.filter(g => g.table != null).length, m = p.margin*DPI;
   const pages = [], pg = new PdfPage(d.w, d.h); pages.push(pg);
-  const th = pdfTitle(pg, title, `${state.tables.length} tables · ${seated}/${state.guests.length} seated · ${mname(1)}: ${menuCount(state.guests,1)} · ${mname(2)}: ${menuCount(state.guests,2)}`, m);
+  const th = pdfTitle(pg, title, `${state.tables.length} tables · ${seated}/${state.guests.length} seated · ${mcountsText(state.guests)}`, m);
   pg.op(`q ${m.toFixed(2)} ${(m+th).toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)} re W n`);
   pg.op(`1 0 0 1 ${(m + p.ox).toFixed(2)} ${(m + th + p.oy).toFixed(2)} cm ${p.scale.toFixed(5)} 0 0 ${p.scale.toFixed(5)} 0 0 cm 1 0 0 1 ${(-b.x0).toFixed(2)} ${(-b.y0).toFixed(2)} cm`);
   drawPlanPdf(pg, p.names);
@@ -1686,7 +1696,7 @@ function listBlocks(){
     if(!gs.length && !o.empty) continue;
     const sub = [];
     if(o.counts) sub.push(`${gs.length}/${t.seats} seated`);
-    if(o.menus && gs.length) sub.push(`${mshort(1)} ${menuCount(gs,1)} · ${mshort(2)} ${menuCount(gs,2)}`);
+    if(o.menus && gs.length) sub.push(mcountsText(gs));
     if(o.groupsum && gs.length){
       const c = {}; gs.forEach(g => { const k = g.group || 'No group'; c[k] = (c[k]||0) + 1; });
       sub.push(Object.entries(c).sort((a,b) => b[1]-a[1]).map(([k,n]) => `${k} ${n}`).join(', '));
@@ -1705,7 +1715,7 @@ function listCols(){
 }
 function listSummary(){
   const seated = state.guests.filter(g => g.table != null).length;
-  return `Guest list by table · ${seated}/${state.guests.length} seated · ${mname(1)} ${menuCount(state.guests,1)} · ${mname(2)} ${menuCount(state.guests,2)}`;
+  return `Guest list by table · ${seated}/${state.guests.length} seated · ${mcountsText(state.guests)}`;
 }
 // One layout engine drives the on-screen preview (SVG pages), the browser print and the PDF, so all three paginate identically.
 class SvgPage {
@@ -1745,7 +1755,7 @@ function layoutList(Page){
   const ncol = o.two ? 2 : 1, gap = .3*DPI, colW = (W - gap*(ncol-1))/ncol;
   const HEAD = 20, CH = 14, AFTER = 14, LH = 12.5, PAD = 3;
   // fixed widths for the small columns; name, group and notes share what's left
-  const mw = Math.max(textW('Menu', 8.5, true), textW(mshort(1), 9, true), textW(mshort(2), 9, true)) + 16;
+  const mw = Math.max(textW('Menu', 8.5, true), ...menus().map(m => textW(mshort(m.id), 9, true))) + 16;
   const fixed = { seat:24, check:22, menu:mw };
   const free = colW - cols.reduce((a, [k]) => a + (fixed[k] || 0), 0);
   const share = { name:1, group:.75, notes:.7 }, tot = cols.reduce((a, [k]) => a + (share[k] || 0), 0);
@@ -1803,7 +1813,7 @@ function layoutList(Page){
           if(o.dot){ pg.fill(colorFor(g.group)); pg.ellipsePath(gx + 3.5, ty + LH/2, 3.5, 3.5); pg.op('f'); gx += 11; }
           L.group.forEach((s, j) => pg.text(s, gx, ty + j*LH, 9.5, { color:'#3c3832', lineH:LH }));
         }
-        if(k === 'menu' && g.menu){
+        if(k === 'menu' && validMenu(g)){
           const c = mcolor(g.menu), light = isLight(c), s = mshort(g.menu), tw = Math.min(textW(s, 9, true) + 8, w - 6);
           pg.fill(c).stroke(light ? '#1f1d1a' : c, .75); pg.rrectPath(cx + 3, ty + 1.5, tw, LH - 3, 2); pg.op('B');
           pg.text(fitText(s, 9, true, tw - 6), cx + 7, ty + 1.5, 9, { bold:true, color: light ? '#1f1d1a' : '#ffffff', lineH:LH - 3 });
@@ -2002,18 +2012,47 @@ $('#shapeDlg').addEventListener('close', () => {
 
 /* ---------- menu names ---------- */
 function menuOptions(none){
-  return `<option value="">${escapeHtml(none)}</option>` + [1,2].map(m => `<option value="${m}">${escapeHtml(mname(m))}</option>`).join('');
+  return `<option value="">${escapeHtml(none)}</option>` + menus().map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+}
+// the dialog edits a draft copy; nothing changes until Save
+let menuDraft = [];
+function renderMenuRows(){
+  $('#menuRows').innerHTML = menuDraft.map((m, i) => `<div class="row" style="margin-top:8px;align-items:center" data-mi="${i}">
+      <span style="width:22px;text-align:center;font-weight:700;color:var(--muted)">${i + 1}</span>
+      <input data-mf="name" value="${escapeHtml(m.name)}" maxlength="40" style="flex:1;width:auto;min-width:0" placeholder="Menu name">
+      <input type="color" data-mf="color" value="${m.color}" class="ins-color" style="width:46px;flex:none">
+      <small style="flex:none;width:64px;text-align:right;color:var(--muted)">${m.used ? `${m.used} guest${m.used > 1 ? 's' : ''}` : ''}</small>
+      <button type="button" data-mdel="${i}" class="danger" title="Remove menu"${menuDraft.length < 2 ? ' disabled' : ''}>✕</button></div>`).join('');
 }
 $('#menuRenameBtn').onclick = () => {
-  $('#menu1Name').value = mname(1); $('#menu2Name').value = mname(2);
-  $('#menu1Color').value = mcolor(1); $('#menu2Color').value = mcolor(2);
+  menuDraft = menus().map(m => ({ ...m, used: state.guests.filter(g => g.menu === m.id).length }));
+  renderMenuRows();
   $('#menuDlg').returnValue = ''; $('#menuDlg').showModal();
 };
-$('#menuReset').onclick = () => { $('#menu1Name').value = DEFAULT_MENUS[0]; $('#menu2Name').value = DEFAULT_MENUS[1]; $('#menu1Color').value = DEFAULT_MENU_COLORS[0]; $('#menu2Color').value = DEFAULT_MENU_COLORS[1]; };
+$('#menuRows').addEventListener('input', e => {
+  const i = +e.target.closest('[data-mi]')?.dataset.mi, f = e.target.dataset.mf;
+  if(f && menuDraft[i]) menuDraft[i][f] = e.target.value;
+});
+$('#menuRows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-mdel]'); if(!b) return;
+  const m = menuDraft[+b.dataset.mdel];
+  if(m.used && !(await askConfirm(`Remove "${m.name}"? ${m.used} guest${m.used > 1 ? 's' : ''} will go back to "not chosen".`, 'Remove'))){ if(!$('#menuDlg').open) $('#menuDlg').showModal(); return; }
+  menuDraft.splice(+b.dataset.mdel, 1); renderMenuRows();
+  if(!$('#menuDlg').open) $('#menuDlg').showModal();
+});
+$('#menuAdd').onclick = () => {
+  const used = new Set(menuDraft.map(m => m.color));
+  menuDraft.push({ id:null, name:`Menu ${menuDraft.length + 1}`, color: MENU_PALETTE.find(c => !used.has(c)) || '#888888', used:0 });
+  renderMenuRows();
+  $('#menuRows').querySelector('[data-mi]:last-child input[data-mf=name]')?.select();
+};
 $('#menuDlg').addEventListener('close', () => {
   if($('#menuDlg').returnValue !== 'ok') return;
-  state.menuNames = [$('#menu1Name').value.trim() || DEFAULT_MENUS[0], $('#menu2Name').value.trim() || DEFAULT_MENUS[1]];
-  state.menuColors = [$('#menu1Color').value, $('#menu2Color').value];
+  const keep = new Set(menuDraft.filter(m => m.id != null).map(m => m.id));
+  state.guests.forEach(g => { if(g.menu != null && !keep.has(g.menu)) g.menu = null; });   // removed menu -> not chosen
+  const next = menuDraft.map(m => ({ id: m.id ?? (state.nextMenuId = Math.max(state.nextMenuId || 1, ...menus().map(x => x.id + 1)) , state.nextMenuId++), name: m.name.trim() || 'Menu', color: m.color }));
+  state.menus = next;
+  if(ui.focusMenu && !keep.has(ui.focusMenu)) ui.focusMenu = null;
   render();
 });
 
