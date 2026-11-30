@@ -28,7 +28,7 @@ Single-file, no-dependency web app for planning seat assignments for an event (b
 - **Columns**: Seat #, Group, Group color, Menu, Check-in box (for the door), Notes (blank column to write in) — Name is always shown.
 - **Table header**: seat count, menu totals, group mix (e.g. "Bride family 6, Cousins 4").
 - **Include**: unseated guests, empty tables, hidden tables.
-- **Layout**: two columns, new page per table; order by seat or by name; paper size, orientation and title.
+- **Layout**: **Columns − / +** sets how many columns per page (up to as many as fit at ≥ 2 in wide — e.g. 3 on Letter portrait, 6 on Tabloid landscape; also in the floor-plan print preview), new page per table; order by seat or by name; paper size, orientation and title.
 
 The preview shows the real pages at the chosen paper size and orientation (page count next to the options). Long names and groups wrap onto a second line instead of being cut off; long tables continue onto the next column/page marked "(cont.)". **Export PDF** and **Print** produce exactly the pages shown.
 

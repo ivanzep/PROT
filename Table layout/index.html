@@ -416,7 +416,7 @@ dialog .actions .left{margin-right:auto}
     <label>Margins <select id="pvMargin"><option value="0.25">0.25 in</option><option value="0.5">0.5 in</option><option value="0.75">0.75 in</option><option value="1">1 in</option></select></label>
     <span class="grp" title="Plan scale on the page — drag the plan to move it">Plan <button id="pvOut">−</button><span class="pct" id="pvPct">100%</span><button id="pvIn">+</button><button id="pvFit">Fit to page</button></span>
     <label><input type="checkbox" id="pvNames"> Names</label>
-    <label title="Same layout and column choices as More → Guest list by table"><input type="checkbox" id="pvList"> Guest list pages</label> <button id="pvListOpts" style="padding:3px 8px;font-size:12px">List options…</button>
+    <label title="Same layout and column choices as More → Guest list by table"><input type="checkbox" id="pvList"> Guest list pages</label> <span class="grp" title="Guest list columns per page">Columns <button id="pvColDown">−</button><span class="pct" id="pvColN">1</span><button id="pvColUp">+</button></span> <button id="pvListOpts" style="padding:3px 8px;font-size:12px">List options…</button>
     <span class="spacer"></span>
     <button id="pvClose">Close</button>
     <button id="pvPrint">Print</button>
@@ -430,6 +430,7 @@ dialog .actions .left{margin-right:auto}
     <label>Title <input id="lsTitle" placeholder="Event name" style="width:170px"></label>
     <label>Paper <select id="lsPaper"></select></label>
     <label>Orientation <select id="lsOrient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+    <span class="grp" title="Columns per page">Columns <button id="lsColDown">−</button><span class="pct" id="lsColN">1</span><button id="lsColUp">+</button></span>
     <label>Order <select id="lsSort"><option value="seat">By seat</option><option value="name">By name</option></select></label>
     <span id="lsCount"></span>
     <span class="spacer"></span>
@@ -1446,6 +1447,7 @@ function buildPrint(){
     </div></div>`;
   if(p.list) html += layoutList(SvgPage, { dims:d, margin:p.margin, title, pageOffset:1 }).map(pg => `<div class="sheet" style="width:${d.w}in;height:${d.h}in;padding:0">${pg.svg()}</div>`).join('');
   $('#pvPages').innerHTML = html;
+  showListCols('pv', d, p.margin);
   $('#pvPct').textContent = Math.round(p.scale*100) + '%';
   $('#pvFit').classList.toggle('on', p.fit);
   const area = $('#pvArea');
@@ -1620,12 +1622,13 @@ const LIST_OPTS = [
   ['check','Check-in box','Columns'], ['notes','Notes column','Columns'],
   ['counts','Seat count','Table header'], ['menus','Menu totals','Table header'], ['groupsum','Group mix','Table header'],
   ['unseated','Unseated guests','Include'], ['empty','Empty tables','Include'], ['hidden','Hidden tables','Include'],
-  ['two','Two columns','Layout'], ['pageEach','New page per table','Layout']
+  ['pageEach','New page per table','Layout']
 ];
 function lset(){
   const def = { seat:true, group:true, dot:true, menu:true, check:false, notes:false, counts:true, menus:true, groupsum:false,
-    unseated:true, empty:true, hidden:false, two:false, pageEach:false, sort:'seat', paper:'letter', orient:'portrait', title:null };
+    unseated:true, empty:true, hidden:false, cols:1, pageEach:false, sort:'seat', paper:'letter', orient:'portrait', title:null };
   if(!state.listView) state.listView = {};
+  if('two' in state.listView){ if(!('cols' in state.listView)) state.listView.cols = state.listView.two ? 2 : 1; delete state.listView.two; } // old on/off setting
   for(const k in def) if(!(k in state.listView)) state.listView[k] = def[k];
   return state.listView;
 }
@@ -1698,10 +1701,22 @@ PdfPage.prototype.line = function(x1, y1, x2, y2){ return this.op(`${x1.toFixed(
 PdfPage.prototype.rectStroke = function(x, y, w, h){ return this.op(`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`); };
 
 // opts (used by the floor-plan print): { dims, margin (in), title, pageOffset/pageTotalExtra for the footer numbering }
+// how many list columns fit across a page (each at least 2 in wide)
+function maxListCols(d, marginIn){ const W = (d.w - 2*marginIn)*DPI, gap = .3*DPI; return Math.max(1, Math.min(6, Math.floor((W + gap)/(2*DPI + gap)))); }
+// −/+ column control shared by the Guest list view and the print preview
+function stepListCols(delta, d, marginIn){
+  const o = lset(), max = maxListCols(d, marginIn);
+  o.cols = Math.max(1, Math.min(max, Math.min(o.cols, max) + delta));
+}
+function showListCols(prefix, d, marginIn){
+  const max = maxListCols(d, marginIn), n = Math.min(Math.max(1, lset().cols), max);
+  $(`#${prefix}ColN`).textContent = n;
+  $(`#${prefix}ColDown`).disabled = n <= 1; $(`#${prefix}ColUp`).disabled = n >= max;
+}
 function layoutList(Page, opts = {}){
   const o = lset(), d = opts.dims || listDims(), title = opts.title ?? listTitle(), cols = listCols();
   const m = (opts.margin ?? .5)*DPI, W = d.w*DPI - 2*m, H = d.h*DPI, bottom = H - m - 18;
-  const ncol = o.two ? 2 : 1, gap = .3*DPI, colW = (W - gap*(ncol-1))/ncol;
+  const gap = .3*DPI, ncol = Math.min(Math.max(1, o.cols | 0), maxListCols(d, opts.margin ?? .5)), colW = (W - gap*(ncol-1))/ncol;
   const HEAD = 20, CH = 14, AFTER = 14, LH = 12.5, PAD = 3;
   // fixed widths for the small columns; name, group and notes share what's left
   const mw = Math.max(textW('Menu', 8.5, true), ...menus().map(m => textW(mshort(m.id), 9, true))) + 16;
@@ -1780,6 +1795,7 @@ function layoutList(Page, opts = {}){
 }
 function buildList(){
   const pages = layoutList(SvgPage), d = listDims();
+  showListCols('ls', d, .5);
   $('#lsPages').innerHTML = pages.map(p => p.svg()).join('');
   $('#lsCount').textContent = `${pages.length} page${pages.length > 1 ? 's' : ''} · ${PAPERS[lset().paper][0].split(' — ')[0]} ${lset().orient}`;
   // whole pages at their real proportions, scaled down to the window width (never past 100%)
@@ -1806,6 +1822,8 @@ $('#lsOpts').addEventListener('change', e => { const k = e.target.dataset.lopt; 
 $('#lsPaper').onchange  = e => { lset().paper = e.target.value; buildList(); };
 $('#lsOrient').onchange = e => { lset().orient = e.target.value; buildList(); };
 $('#lsSort').onchange   = e => { lset().sort = e.target.value; buildList(); };
+$('#lsColDown').onclick = () => { stepListCols(-1, listDims(), .5); buildList(); };
+$('#lsColUp').onclick   = () => { stepListCols(+1, listDims(), .5); buildList(); };
 $('#lsTitle').oninput   = e => { lset().title = e.target.value; buildList(); };
 $('#lsClose').onclick = () => $('#listOv').classList.remove('open');
 $('#lsPrint').onclick = () => {
@@ -1851,6 +1869,8 @@ $('#pvIn').onclick  = () => zoomPrint(1.15);
 $('#pvOut').onclick = () => zoomPrint(1/1.15);
 $('#pvFit').onclick = () => { fitPrint(); buildPrint(); };
 $('#pvPdf').onclick = exportPdf;
+$('#pvColDown').onclick = () => { stepListCols(-1, pageDims(), pset().margin); buildPrint(); };
+$('#pvColUp').onclick   = () => { stepListCols(+1, pageDims(), pset().margin); buildPrint(); };
 $('#pvListOpts').onclick = () => { $('#printOv').classList.remove('open'); openList(); };
 $('#pvClose').onclick = () => $('#printOv').classList.remove('open');
 $('#pvPrint').onclick = () => {
