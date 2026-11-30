@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inbox Digest — November 30, 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card-bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --urgent: #dc2626;
+    --action: #d97706;
+    --fyi: #2563eb;
+    --low: #6b7280;
+    --chip-bg: #f3f4f6;
+    --chip-text: #374151;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card-bg: #1e2128;
+      --text: #e8eaed;
+      --muted: #9aa1ac;
+      --border: #2c3038;
+      --chip-bg: #262a32;
+      --chip-text: #c7cbd1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --card-bg: #1e2128; --text: #e8eaed; --muted: #9aa1ac; --border: #2c3038;
+    --chip-bg: #262a32; --chip-text: #c7cbd1;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --card-bg: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e5e7eb;
+    --chip-bg: #f3f4f6; --chip-text: #374151;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section { margin-bottom: 36px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-head h2 { font-size: 1.05rem; margin: 0; }
+  .count-pill {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    color: #fff; min-width: 18px; text-align: center; display: inline-block;
+  }
+  .pill-urgent { background: var(--urgent); }
+  .pill-action { background: var(--action); }
+  .pill-fyi { background: var(--fyi); }
+  .pill-low { background: var(--low); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .card.urgent { border-left: 4px solid var(--urgent); }
+  .card.action { border-left: 4px solid var(--action); }
+  .card.fyi { border-left: 4px solid var(--fyi); }
+  .card.low { border-left: 4px solid var(--low); }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .subject { font-weight: 600; font-size: 1rem; }
+  .meta { font-size: 0.82rem; color: var(--muted); }
+  .summary { margin: 8px 0; }
+  .labels-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .label-tag {
+    font-size: 0.72rem; background: var(--chip-bg); color: var(--chip-text);
+    border-radius: 5px; padding: 2px 8px; border: 1px solid var(--border);
+  }
+  .thread-link { font-size: 0.85rem; }
+  .thread-link a { color: var(--fyi); text-decoration: none; }
+  .thread-link a:hover { text-decoration: underline; }
+  .draft {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+  }
+  .draft-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="section" data-section="urgent">
+    <div class="section-head">
+      <span class="count-pill pill-urgent">0</span>
+      <h2>Urgent</h2>
+    </div>
+    <div class="empty">No urgent emails.</div>
+  </div>
+  <div class="section" data-section="action">
+    <div class="section-head">
+      <span class="count-pill pill-action">4</span>
+      <h2>Action Needed</h2>
+    </div>
+    <div class="card action" data-date="2026-11-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">Re: Subject — La Costa budget updates (TURKEY EDITION)</span>
+        <span class="meta">Nov 30, 2026 · lindsay@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Lindsay sent the 11/29 bank-version budget workbook ($18,101,740, down $114,513) for WelcomeLend and asked Ivan to set up a new lender portal with current plans, reports, budgets, timelines, and the budget update, and send her the link before it goes out.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1882949344813034499" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Lindsay,
+Thanks for the updated workbook. I'll get a new WelcomeLend lender portal set up with the current plans, reports, budget, timelines, and lender deck, and send you the link before anything goes out to Chris.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-11-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">Re: La Costa Boutique Hotel Project – Phase II Test Summary and Controlled Grading Coordination</span>
+        <span class="meta">Nov 30, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Destiny Colocho confirmed the purpose of the upcoming on-site Tribal meeting and is asking Lindsay's permission to share the Project grading plans with the TCA Consulting Tribes alongside the Phase II summary, to keep the Controlled Grade Procedure on track for the December 18 submittal.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1882659200194837629" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Destiny,
+Thanks for confirming — that approach makes sense. You're welcome to share the grading plans with the Tribes along with the Phase II summary ahead of the site meeting. Let's get that visit scheduled and keep working toward the December 18 date.
+Best,
+Lindsay</div>
+    </div>
+    <div class="card action" data-date="2026-11-30" data-labels="IMPORTANT">
+      <div class="card-top">
+        <span class="subject">La Costa Boutique Hotel - Archaeological Reports Needed for Phase II Report</span>
+        <span class="meta">Nov 30, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Destiny Colocho is asking Michael to confirm whether four comparative archaeological reports were already obtained for the project, and to approve sourcing them from SCIC on a time-and-materials basis (est. 1–2 hrs plus $40–$100 in fees) ahead of the December 18 submittal.</div>
+      <div class="labels-row"><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883295421301808932" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Destiny,
+Thanks for the detailed breakdown. We don't have any of those reports on hand already, so please go ahead on a time-and-materials basis per the current Schedule of Costs, including reimbursement of the SCIC fees. We'll get a formal amendment to the Agreement over to you in parallel.
+Best,
+Michael</div>
+    </div>
+    <div class="card action" data-date="2026-11-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have an overdue submittal</span>
+        <span class="meta">Nov 30, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Procore has sent repeated reminders (Nov 28, 29, and 30) that Submittal 17.0 (Windows and Sliding Doors) on Project 110 - Sanford 145 is overdue, with a due date of November 26.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883277191182104090" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted follow-up (Procore notifications are no-reply; this is an internal note)</div>Follow up with the windows/sliding doors subcontractor on Submittal 17.0 (Sanford 145) and log a status update in Procore to clear the overdue flag.</div>
+    </div>
+  </div>
+  <div class="section" data-section="fyi">
+    <div class="section-head">
+      <span class="count-pill pill-fyi">3</span>
+      <h2>FYI</h2>
+    </div>
+    <div class="card fyi" data-date="2026-11-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">TBS TEST - Nov 30, 2026</span>
+        <span class="meta">Nov 30, 2026 · data-studio-noreply@google.com</span>
+      </div>
+      <div class="summary">Automated Google Data Studio scheduled report titled "TBS TEST," with a link to the interactive report and a PDF attachment — appears to be a test of a scheduled report rather than something requiring action.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883271281722727621" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-11-29" data-labels="">
+      <div class="card-top">
+        <span class="subject">[brownstudio.us5.quickconnect.to] A new DSM update has been detected on Studio-Server</span>
+        <span class="meta">Nov 29, 2026 · Studio-Server (Synology DiskStation)</span>
+      </div>
+      <div class="summary">The office Synology NAS (Studio-Server) detected DSM 7.2.2-72806 Update 11 and is ready to install via Control Panel &gt; Update &amp; Restore.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883189826350004511" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-11-27" data-labels="">
+      <div class="card-top">
+        <span class="subject">Moderator's spam report for website@thebrownstudio.com</span>
+        <span class="meta">Nov 27, 2026 · website@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Google Groups moderation queue for the website group flagged one message (a Square low-stock-alert notification) as likely spam; it will auto-discard unless manually approved.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1882968516058067320" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <div class="section" data-section="low">
+    <div class="section-head">
+      <span class="count-pill pill-low">11</span>
+      <h2>Low Priority</h2>
+    </div>
+    <div class="card low" data-date="2026-11-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">This week's Client Updates are ready to publish</span>
+        <span class="meta">Nov 30, 2026 · notifications@buildertrend.net</span>
+      </div>
+      <div class="summary">Buildertrend's routine weekly nudge that Brown Bag Builders' client updates (covering Nov 22–30) are ready to send to clients.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883295767013789097" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">You have 1 unread notification on Monograph</span>
+        <span class="meta">Nov 30, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph digest: 1 new notification and 16 overdue tasks.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883288216147153163" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-29" data-labels="">
+      <div class="card-top">
+        <span class="subject">No account found</span>
+        <span class="meta">Nov 29, 2026 · no-reply@slack.com</span>
+      </div>
+      <div class="summary">Automated Slack sign-in notice: no Browngroup workspace account is tied to the email address used in a recent sign-in attempt.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883229345802543319" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-28" data-labels="">
+      <div class="card-top">
+        <span class="subject">Weekly Timesheet Reminder</span>
+        <span class="meta">Nov 28, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph's automated weekly reminder for Ivan to fill out his timesheet.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883061722736563331" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-28" data-labels="permits@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Eat + Shop at the Leucadia Farmers Market + Support Local!</span>
+        <span class="meta">Nov 28, 2026 · Leucadia 101 Mainstreet Association</span>
+      </div>
+      <div class="summary">Community newsletter from the Leucadia 101 Mainstreet Association promoting the local farmers market and area shops.</div>
+      <div class="labels-row"><span class=label-tag>permits@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883121702744537239" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-27" data-labels="">
+      <div class="card-top">
+        <span class="subject">You have 1 unread notification on Monograph</span>
+        <span class="meta">Nov 27, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph digest: 1 new notification and 16 overdue tasks.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883016424775123679" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-27" data-labels="">
+      <div class="card-top">
+        <span class="subject">Paso a despedirme</span>
+        <span class="meta">Nov 27, 2026 · salomon.c@meethirebox.com</span>
+      </div>
+      <div class="summary">Recruiting-agency outreach (in Spanish) from Workbox signing off politely while offering contingency hiring help for construction/architecture roles if needed later.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883029956788905545" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-27" data-labels="IMPORTANT">
+      <div class="card-top">
+        <span class="subject">40% off MattoBoard PRO</span>
+        <span class="meta">Nov 27, 2026 · studio@mattoboard.com</span>
+      </div>
+      <div class="summary">Marketing email advertising a 40%-off Black Friday deal on MattoBoard PRO, a material-sample-board tool.</div>
+      <div class="labels-row"><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883039519333202518" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-27" data-labels="IMPORTANT">
+      <div class="card-top">
+        <span class="subject">Up to 25% off Lenovo laps + more employee Black Friday deals</span>
+        <span class="meta">Nov 27, 2026 · paychex@business.corestream.com</span>
+      </div>
+      <div class="summary">Paychex/Corestream employee-perks marketing email promoting Black Friday discounts on Lenovo laptops and other products.</div>
+      <div class="labels-row"><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883027840148911718" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-27" data-labels="studio@thebrownstudio.com|IMPORTANT">
+      <div class="card-top">
+        <span class="subject">Black Friday is HERE – Get 20% OFF!</span>
+        <span class="meta">Nov 27, 2026 · info@twinmotionmasterclass.com</span>
+      </div>
+      <div class="summary">Marketing email advertising a 20%-off Black Friday discount on the Twinmotion masterclass course.</div>
+      <div class="labels-row"><span class=label-tag>studio@thebrownstudio.com</span><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883020305349506323" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-11-27" data-labels="studio@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Last Chance: 20% OFF Ends Today!</span>
+        <span class="meta">Nov 27, 2026 · info@twinmotionmasterclass.com</span>
+      </div>
+      <div class="summary">Follow-up marketing email saying the 20%-off Twinmotion masterclass discount ends today.</div>
+      <div class="labels-row"><span class=label-tag>studio@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883020284972822668" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <footer>Generated from unread inbox threads received since the previous digest (Nov 26). Older unread threads were not re-reported. Three duplicate Procore "overdue submittal" reminders (Nov 28–30, all for the same Sanford 145 submittal) were consolidated into one card.</footer>
+</div>
+</body>
+</html>
