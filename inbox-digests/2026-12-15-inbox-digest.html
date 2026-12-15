@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inbox Digest — December 15, 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card-bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --urgent: #dc2626;
+    --action: #d97706;
+    --fyi: #2563eb;
+    --low: #6b7280;
+    --chip-bg: #f3f4f6;
+    --chip-text: #374151;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card-bg: #1e2128;
+      --text: #e8eaed;
+      --muted: #9aa1ac;
+      --border: #2c3038;
+      --chip-bg: #262a32;
+      --chip-text: #c7cbd1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --card-bg: #1e2128; --text: #e8eaed; --muted: #9aa1ac; --border: #2c3038;
+    --chip-bg: #262a32; --chip-text: #c7cbd1;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --card-bg: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e5e7eb;
+    --chip-bg: #f3f4f6; --chip-text: #374151;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section { margin-bottom: 36px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-head h2 { font-size: 1.05rem; margin: 0; }
+  .count-pill {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    color: #fff; min-width: 18px; text-align: center; display: inline-block;
+  }
+  .pill-urgent { background: var(--urgent); }
+  .pill-action { background: var(--action); }
+  .pill-fyi { background: var(--fyi); }
+  .pill-low { background: var(--low); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .card.urgent { border-left: 4px solid var(--urgent); }
+  .card.action { border-left: 4px solid var(--action); }
+  .card.fyi { border-left: 4px solid var(--fyi); }
+  .card.low { border-left: 4px solid var(--low); }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .subject { font-weight: 600; font-size: 1rem; }
+  .meta { font-size: 0.82rem; color: var(--muted); }
+  .summary { margin: 8px 0; }
+  .labels-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .label-tag {
+    font-size: 0.72rem; background: var(--chip-bg); color: var(--chip-text);
+    border-radius: 5px; padding: 2px 8px; border: 1px solid var(--border);
+  }
+  .thread-link { font-size: 0.85rem; }
+  .thread-link a { color: var(--fyi); text-decoration: none; }
+  .thread-link a:hover { text-decoration: underline; }
+  .draft {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+  }
+  .draft-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="section" data-section="urgent">
+    <div class="section-head">
+      <span class="count-pill pill-urgent">3</span>
+      <h2>Urgent</h2>
+    </div>
+    <div class="card urgent" data-date="2026-12-15" data-labels="">
+      <div class="card-top">
+        <span class="subject">Re: Sanford Weekly Schedule Update 12.14.26</span>
+        <span class="meta">Dec 15, 2026 · BRaleigh@dempseyconstruction.com / cody@brownbagbuilders.com</span>
+      </div>
+      <div class="summary">Laurel&#x27;s weekly Sanford update (framing milestone 3/16/27, still 36 days behind) flags window and door order finalization as urgent: the Milgard mulled-window sizing issue is in TBS&#x27;s court and the finalized order is due 12/18. Bryce Raleigh asked the team to confirm completion by 12/17, and Cody replied that design conclusions are expected at this morning&#x27;s internal meeting.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884587172843504686" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Bryce,
+Thanks for checking in. We&#x27;re resolving the mulled-window divisions (M02, M04, M13) in our internal meeting today and will send our direction to Cody right after, so South Coast can finalize the window order ahead of the 12/18 deadline. We&#x27;ll flag any issue that puts 12/17 at risk right away.
+Best,
+Ivan</div>
+    </div>
+    <div class="card urgent" data-date="2026-12-14" data-labels="">
+      <div class="card-top">
+        <span class="subject">Re: Mulled Windows Issue - Sanford 145</span>
+        <span class="meta">Dec 14, 2026 · cody@brownbagbuilders.com</span>
+      </div>
+      <div class="summary">Cody is reopening the Sanford mulled-window issue: Milgard can&#x27;t mull units M02, M04 and M13, so framing may be needed between some units. He wants TBS&#x27;s first take on where those divisions are acceptable, and how past projects handled this, so he can start working with South Coast.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884142512498599951" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Cody,
+Thanks for raising this again. We&#x27;ll review M02, M04 and M13 in today&#x27;s internal meeting and send back marked-up elevations showing where we&#x27;re comfortable with framed divisions between units, aligned with the interior and exterior lines where possible. On past projects we&#x27;ve handled supplier size limits with narrow framed mullions finished to match the window frame, and we&#x27;d suggest the same here. Expect our markups by end of day so you can start with South Coast.
+Best,
+Ivan</div>
+    </div>
+    <div class="card urgent" data-date="2026-12-15" data-labels="IMPORTANT">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue submittals</span>
+        <span class="meta">Dec 15, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Procore (Hallmark Communities) sent another two reminders today: Sanford 145 submittals 17.0 (Windows and Sliding Doors, due Nov 26) and 22.0 (Steel Penetration Layouts, due Dec 4) are still overdue and assigned to Ivan.</div>
+      <div class="labels-row"><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884635942678487292" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+A quick status on the two overdue Sanford 145 submittals. 22.0 (Steel Penetration Layouts) will be returned this week. 17.0 (Windows and Sliding Doors) depends on the mulled-unit resolution (M02, M04, M13), which we&#x27;re finalizing today. We&#x27;ll return it with the revised configuration so the window order can be finalized by 12/18.
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="action">
+    <div class="section-head">
+      <span class="count-pill pill-action">2</span>
+      <h2>Action Needed</h2>
+    </div>
+    <div class="card action" data-date="2026-12-14" data-labels="PROJECTS/HILLTOP HOTEL|IMPORTANT">
+      <div class="card-top">
+        <span class="subject">Re: Hilltop Motel</span>
+        <span class="meta">Dec 14, 2026 · dolvin@4c.engineering / lindsay@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Dolvin Buchanan (4C Engineering) asked for the proposed Hilltop site-plan CAD file so he can fit the Morse St driveway exhibit in this week, and Lindsay forwarded the request to Hailee.</div>
+      <div class="labels-row"><span class=label-tag>PROJECTS/HILLTOP HOTEL</span><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1880786950332336625" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Dolvin,
+Thanks for fitting us in. Hailee will send the current proposed site plan CAD file today. Please focus on the new driveway entrance off Morse St (slope and the curb ramp/sidewalk connection to the alley). Let us know if you need anything else, such as the survey base.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-14" data-labels="IMPORTANT">
+      <div class="card-top">
+        <span class="subject">La Costa Boutique Hotel - Update of Follow-Up Meeting with TCA Consulting Tribes</span>
+        <span class="meta">Dec 14, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Destiny Colocho reports the tribes&#x27; position on the Controlled Grade Procedure: they prefer controlled grading by sections (with the larger-scale turnover as a fallback), want GPR kept as an option for utility areas and building pads, and want a deed-restricted reburial area. They also asked to review the northern retaining wall plans and when they&#x27;ll be ready.</div>
+      <div class="labels-row"><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884588380282741184" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Destiny,
+Thanks for the thorough summary. A Procedure that lets us move between sectional grading and larger-scale turnover based on field conditions makes sense to us. On the northern retaining wall, we&#x27;ll confirm the expected completion date for the plans and send them for the tribes&#x27; review once they&#x27;re available. We&#x27;ll also start looking at possible locations on the site for the reburial area so we can discuss them with you.
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="fyi">
+    <div class="section-head">
+      <span class="count-pill pill-fyi">3</span>
+      <h2>FYI</h2>
+    </div>
+    <div class="card fyi" data-date="2026-12-14" data-labels="PROJECTS/SANFORD 145/RFI|IMPORTANT">
+      <div class="card-top">
+        <span class="subject">Re: Sanford Unit B Sidelight Tag</span>
+        <span class="meta">Dec 14, 2026 · casie@socowd.com</span>
+      </div>
+      <div class="summary">South Coast (Casie Green) corrected the M03/M05 quantity discrepancy Laurel flagged, confirmed the Unit B sidelights are built to an 86&quot; RO height per Cody&#x27;s 12/8 email, and attached a revised quote.</div>
+      <div class="labels-row"><span class=label-tag>PROJECTS/SANFORD 145/RFI</span><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883516479641249994" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-15" data-labels="PROJECTS/LA COSTA|IMPORTANT">
+      <div class="card-top">
+        <span class="subject">Re: [External] Phase II Testing Update</span>
+        <span class="meta">Dec 15, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Cataloging of La Costa TU-7/7a/7b materials continued Monday. Del continues on site today (Dec 15, 7:00 a.m., tribal monitors needed) while Destiny drafts the Phase II report and Controlled Grade Procedure revisions.</div>
+      <div class="labels-row"><span class=label-tag>PROJECTS/LA COSTA</span><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1880258940297972624" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-14" data-labels="PROJECTS/LA COSTA/LENDERS &amp; ADMIN|-DOWNLOAD|IMPORTANT">
+      <div class="card-top">
+        <span class="subject">RE: LA COSTA - LENDER DECK</span>
+        <span class="meta">Dec 14, 2026 · sanderson@talimarfinancial.com</span>
+      </div>
+      <div class="summary">TaliMar confirmed receipt of the extra $500 appraisal payment after Karen clarified the 9-day turnaround, and expects the appraiser to call within about 72 hours.</div>
+      <div class="labels-row"><span class=label-tag>PROJECTS/LA COSTA/LENDERS &amp; ADMIN</span><span class=label-tag>-DOWNLOAD</span><span class=label-tag>IMPORTANT</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-a:r6689295271836969263" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <div class="section" data-section="low">
+    <div class="section-head">
+      <span class="count-pill pill-low">3</span>
+      <h2>Low Priority</h2>
+    </div>
+    <div class="card low" data-date="2026-12-14" data-labels="">
+      <div class="card-top">
+        <span class="subject">Invitation: La Costa Financial @ Mon Dec 14, 2026 11:30am - 12:30pm (PST)</span>
+        <span class="meta">Dec 14, 2026 · lindsay@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Calendar invite from Lindsay for yesterday&#x27;s La Costa Financial meeting (Dec 14, 11:30am PST), which has already happened.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884580271137704142" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-15" data-labels="">
+      <div class="card-top">
+        <span class="subject">You have 1 unread notification on Monograph</span>
+        <span class="meta">Dec 15, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Automated Monograph digest reporting 16 overdue tasks.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884647170825681407" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-15" data-labels="permits@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">One-time verification code</span>
+        <span class="meta">Dec 15, 2026 · permits@thebrownstudio.com</span>
+      </div>
+      <div class="summary">One-time sign-in code for Lindsay through the permits@ group (city permitting account); no action needed unless the login was unexpected.</div>
+      <div class="labels-row"><span class=label-tag>permits@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884600276955961290" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <footer>Generated from unread inbox threads received since the previous digest (Dec 14). Older unread threads were not re-reported.</footer>
+</div>
+</body>
+</html>
