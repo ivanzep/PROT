@@ -416,6 +416,7 @@ dialog .actions .left{margin-right:auto}
     <label>Margins <select id="pvMargin"><option value="0.25">0.25 in</option><option value="0.5">0.5 in</option><option value="0.75">0.75 in</option><option value="1">1 in</option></select></label>
     <span class="grp" title="Plan scale on the page — drag the plan to move it">Plan <button id="pvOut">−</button><span class="pct" id="pvPct">100%</span><button id="pvIn">+</button><button id="pvFit">Fit to page</button></span>
     <label><input type="checkbox" id="pvNames"> Names</label>
+    <label>Tables <select id="pvTableSort" class="tsort"></select></label>
     <label title="Same layout and column choices as More → Guest list by table"><input type="checkbox" id="pvList"> Guest list pages</label> <span class="grp" title="Guest list columns per page">Columns <button id="pvColDown">−</button><span class="pct" id="pvColN">1</span><button id="pvColUp">+</button></span> <button id="pvListOpts" style="padding:3px 8px;font-size:12px">List options…</button>
     <span class="spacer"></span>
     <button id="pvClose">Close</button>
@@ -431,7 +432,8 @@ dialog .actions .left{margin-right:auto}
     <label>Paper <select id="lsPaper"></select></label>
     <label>Orientation <select id="lsOrient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
     <span class="grp" title="Columns per page">Columns <button id="lsColDown">−</button><span class="pct" id="lsColN">1</span><button id="lsColUp">+</button></span>
-    <label>Order <select id="lsSort"><option value="seat">By seat</option><option value="name">By name</option></select></label>
+    <label>Tables <select id="lsTableSort" class="tsort"></select></label>
+    <label>Guests <select id="lsSort"><option value="seat">By seat</option><option value="name">By name</option></select></label>
     <span id="lsCount"></span>
     <span class="spacer"></span>
     <button id="lsClose">Close</button>
@@ -1626,7 +1628,7 @@ const LIST_OPTS = [
 ];
 function lset(){
   const def = { seat:true, group:true, dot:true, menu:true, check:false, notes:false, counts:true, menus:true, groupsum:false,
-    unseated:true, empty:true, hidden:false, cols:1, pageEach:false, sort:'seat', paper:'letter', orient:'portrait', title:null };
+    unseated:true, empty:true, hidden:false, cols:1, pageEach:false, sort:'seat', tableSort:'plan', paper:'letter', orient:'portrait', title:null };
   if(!state.listView) state.listView = {};
   if('two' in state.listView){ if(!('cols' in state.listView)) state.listView.cols = state.listView.two ? 2 : 1; delete state.listView.two; } // old on/off setting
   for(const k in def) if(!(k in state.listView)) state.listView[k] = def[k];
@@ -1637,11 +1639,23 @@ function listDims(){
   const o = lset(), [, a, b] = PAPERS[o.paper] || PAPERS.letter, lo = Math.min(a,b), hi = Math.max(a,b);
   return o.orient === 'landscape' ? { w:hi, h:lo } : { w:lo, h:hi };
 }
+// table order for the guest list: as laid out, by name (natural: Table 2 before Table 10), or by guests seated
+const TABLE_SORTS = [['plan','Plan order'],['name','Name A → Z'],['nameDesc','Name Z → A'],['most','Most guests'],['fewest','Fewest guests']];
+function sortedTables(mode){
+  const name = (a, b) => a.name.localeCompare(b.name, undefined, { numeric:true, sensitivity:'base' });
+  const n = t => tableGuests(t.id).length;
+  const list = state.tables.slice();
+  if(mode === 'name') list.sort(name);
+  else if(mode === 'nameDesc') list.sort((a, b) => name(b, a));
+  else if(mode === 'most') list.sort((a, b) => n(b) - n(a) || name(a, b));
+  else if(mode === 'fewest') list.sort((a, b) => n(a) - n(b) || name(a, b));
+  return list;
+}
 function listBlocks(){
   const o = lset();
   const sortRows = rows => rows.sort(o.sort === 'name' ? (a,b) => a.g.name.localeCompare(b.g.name) : (a,b) => (a.seat ?? 0) - (b.seat ?? 0));
   const blocks = [];
-  for(const t of state.tables){
+  for(const t of sortedTables(o.tableSort)){
     if(t.hidden && !o.hidden) continue;
     const gs = tableGuests(t.id);
     if(!gs.length && !o.empty) continue;
@@ -1814,7 +1828,7 @@ function openList(){
   LIST_OPTS.forEach(([k, l, grp]) => (groups[grp] ??= []).push(`<label><input type="checkbox" data-lopt="${k}"${o[k] ? ' checked' : ''}> ${l}</label>`));
   $('#lsOpts').innerHTML = Object.entries(groups).map(([g, items]) => `<span class="lgrp"><b>${g}</b>${items.join('')}</span>`).join('');
   $('#lsPaper').innerHTML = Object.entries(PAPERS).map(([k,v]) => `<option value="${k}">${v[0]}</option>`).join('');
-  $('#lsPaper').value = o.paper; $('#lsOrient').value = o.orient; $('#lsSort').value = o.sort; $('#lsTitle').value = listTitle();
+  $('#lsPaper').value = o.paper; $('#lsOrient').value = o.orient; $('#lsSort').value = o.sort; $('#lsTableSort').value = o.tableSort; $('#lsTitle').value = listTitle();
   $('#listOv').classList.add('open');
   buildList();
 }
@@ -1822,6 +1836,11 @@ $('#lsOpts').addEventListener('change', e => { const k = e.target.dataset.lopt; 
 $('#lsPaper').onchange  = e => { lset().paper = e.target.value; buildList(); };
 $('#lsOrient').onchange = e => { lset().orient = e.target.value; buildList(); };
 $('#lsSort').onchange   = e => { lset().sort = e.target.value; buildList(); };
+// table sort selects (guest list view + floor-plan print preview share the setting)
+document.querySelectorAll('.tsort').forEach(sel => {
+  sel.innerHTML = TABLE_SORTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  sel.onchange = e => { lset().tableSort = e.target.value; if($('#printOv').classList.contains('open')) buildPrint(); else buildList(); };
+});
 $('#lsColDown').onclick = () => { stepListCols(-1, listDims(), .5); buildList(); };
 $('#lsColUp').onclick   = () => { stepListCols(+1, listDims(), .5); buildList(); };
 $('#lsTitle').oninput   = e => { lset().title = e.target.value; buildList(); };
@@ -1853,7 +1872,7 @@ function openPrint(){
   const p = pset();
   $('#pvPaper').innerHTML = Object.entries(PAPERS).map(([k,v]) => `<option value="${k}">${v[0]}</option>`).join('');
   $('#pvPaper').value = p.paper; $('#pvOrient').value = p.orient; $('#pvMargin').value = String(p.margin);
-  $('#pvNames').checked = p.names; $('#pvList').checked = p.list;
+  $('#pvNames').checked = p.names; $('#pvList').checked = p.list; $('#pvTableSort').value = lset().tableSort;
   $('#pvTitle').value = printTitle();
   $('#printOv').classList.add('open');
   buildPrint();
