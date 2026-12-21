@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inbox Digest — December 21, 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card-bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --urgent: #dc2626;
+    --action: #d97706;
+    --fyi: #2563eb;
+    --low: #6b7280;
+    --chip-bg: #f3f4f6;
+    --chip-text: #374151;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card-bg: #1e2128;
+      --text: #e8eaed;
+      --muted: #9aa1ac;
+      --border: #2c3038;
+      --chip-bg: #262a32;
+      --chip-text: #c7cbd1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --card-bg: #1e2128; --text: #e8eaed; --muted: #9aa1ac; --border: #2c3038;
+    --chip-bg: #262a32; --chip-text: #c7cbd1;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --card-bg: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e5e7eb;
+    --chip-bg: #f3f4f6; --chip-text: #374151;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section { margin-bottom: 36px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-head h2 { font-size: 1.05rem; margin: 0; }
+  .count-pill {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    color: #fff; min-width: 18px; text-align: center; display: inline-block;
+  }
+  .pill-urgent { background: var(--urgent); }
+  .pill-action { background: var(--action); }
+  .pill-fyi { background: var(--fyi); }
+  .pill-low { background: var(--low); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .card.urgent { border-left: 4px solid var(--urgent); }
+  .card.action { border-left: 4px solid var(--action); }
+  .card.fyi { border-left: 4px solid var(--fyi); }
+  .card.low { border-left: 4px solid var(--low); }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .subject { font-weight: 600; font-size: 1rem; }
+  .meta { font-size: 0.82rem; color: var(--muted); }
+  .summary { margin: 8px 0; }
+  .labels-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .label-tag {
+    font-size: 0.72rem; background: var(--chip-bg); color: var(--chip-text);
+    border-radius: 5px; padding: 2px 8px; border: 1px solid var(--border);
+  }
+  .thread-link { font-size: 0.85rem; }
+  .thread-link a { color: var(--fyi); text-decoration: none; }
+  .thread-link a:hover { text-decoration: underline; }
+  .draft {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+  }
+  .draft-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="section" data-section="urgent">
+    <div class="section-head">
+      <span class="count-pill pill-urgent">2</span>
+      <h2>Urgent</h2>
+    </div>
+    <div class="card urgent" data-date="2026-12-21" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue submittals</span>
+        <span class="meta">Dec 21, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Sixth daily Procore reminder: Sanford 145 submittals 17.0 (Windows and Sliding Doors, due Nov 26) and 22.0 (Steel Penetration Layouts, due Dec 4) are still overdue. The window scope is now settled, and Laurel confirmed in the Sidelight Tag thread that South Coast only needs the approved submittal to place the order (no deposit), so 17.0 is now the item holding up procurement.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885179524378502219" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+With the window items now resolved with South Coast, including M21 changing from awning to casement, we&#x27;ll return submittal 17.0 as approved so they can release the order. Submittal 22.0 (Steel Penetration Layouts) will follow this week.
+Best,
+Ivan</div>
+    </div>
+    <div class="card urgent" data-date="2026-12-21" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue RFIs</span>
+        <span class="meta">Dec 21, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Daily Procore reminder, still unchanged: Sanford 145 RFI 36 (Mezz Deck Drains Down to Level 1, due Dec 15) and RFI 19 (Fence Exhibit – West Side PL, due Sep 30, now nearly three months overdue) are still open and assigned to you.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885183289602931908" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+A quick update on the two open RFIs. The RFI 36 mezz deck drain detail and the RFI 19 west side fence exhibit are both in progress, and I&#x27;ll post our responses in Procore this week. If either one is holding up work in the field, let me know and I&#x27;ll put it first.
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="action">
+    <div class="section-head">
+      <span class="count-pill pill-action">4</span>
+      <h2>Action Needed</h2>
+    </div>
+    <div class="card action" data-date="2026-12-18" data-labels="PROJECTS/SANFORD 145/RFI">
+      <div class="card-top">
+        <span class="subject">RE: Sanford Unit B Sidelight Tag</span>
+        <span class="meta">Dec 18, 2026 · lbuckley@hallmarkcommunities.com / cody@brownbagbuilders.com</span>
+      </div>
+      <div class="summary">The window coordination has wrapped up. Cody sent a three-point wrap-up, Laurel noted that M21 is changing from awning to casement to reach 48&quot; height, a blockframed sidelight looks workable, and Laurel says South Coast just needs the approved submittal (17.0) to order, with no deposit.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/SANFORD 145/RFI</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883516479641249994" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel and Cody,
+Thank you both for closing this out. We&#x27;ll note the M21 casement change and the blockframed sidelight on the submittal response, and return 17.0 so South Coast can place the order. Logan will update the window schedule to match.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">Re: Action needed on your order #93698500 (LegalZoom)</span>
+        <span class="meta">Dec 18, 2026 · cody@brownbagbuilders.com</span>
+      </div>
+      <div class="summary">Cody wants to move ahead with the LegalZoom Operating Agreement amendment, which is stalled because California now requires granting LegalZoom access through the TBS Secretary of State online account. He added you because you&#x27;re probably the one who knows who has that login and which email address it&#x27;s tied to.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884955312309986454" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Cody and Alyssa,
+I&#x27;ll check our credentials and confirm which email address is attached to the TBS Secretary of State account. That&#x27;s likely why the state&#x27;s access-request email never reached you. Once I know, I&#x27;ll either approve LegalZoom&#x27;s access request myself or pass the login to you securely, so the amendment can move forward.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">La Costa Updates</span>
+        <span class="meta">Dec 18, 2026 · lindsay@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Lindsay sent a markup with new La Costa design direction: a pinwheel bar, a separate pool bar with a pass-through window, separate retail, an outdoor coffee cart, a small double-height lobby, landscaping on the pool deck, and a looping path to the sculpture. She also wants the outdoor pool bath replaced with a sauna/steam room below and an observation deck above, plus a fireplace facing both the pool and the lobby.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884968377931827410" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Lindsay,
+Thank you, this is clear. We&#x27;ll work these moves into the site plan and ground floor (bar and pool layout, lobby, retail and coffee cart, landscaping on the pool deck, and the sauna/observation deck in place of the pool bath) and send an updated plan for review. Patrick, we&#x27;ll coordinate the landscape items with you.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-18" data-labels="PROJECTS/LA COSTA/MEETING NOTES">
+      <div class="card-top">
+        <span class="subject">RE: La Costa - Shoring Wall Design</span>
+        <span class="meta">Dec 18, 2026 · pcoyle@coyleresidential.com</span>
+      </div>
+      <div class="summary">The geotech letter on the infiltration system and the wall design was promised for 2 pm Friday and still hadn&#x27;t arrived by end of day. DRS (Jody Robinson) is waiting on it to start the pile wall design, and Michael needs it to schedule the meeting with the City&#x27;s geotechnical reviewer.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/LA COSTA/MEETING NOTES</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883970549824622165" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Shaely,
+Following up on Friday&#x27;s expected delivery. Could you confirm when Steve&#x27;s geotech letter and the wall design will go out? DRS is waiting on it to start the pile wall design, and we need it to schedule our meeting with the City&#x27;s geotechnical reviewer.
+Thank you,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="fyi">
+    <div class="section-head">
+      <span class="count-pill pill-fyi">8</span>
+      <h2>FYI</h2>
+    </div>
+    <div class="card fyi" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">La Costa Boutique Hotel Project – Cultural Resources Documents Update</span>
+        <span class="meta">Dec 18, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Destiny expects to deliver the Controlled Grade Procedure today (Dec 21). The Phase II report needs a few more days because of the Feature 2 lithic material. She plans to send the Procedure to the TCA Tribes at the same time unless Lindsay wants to review it first, and she expects no surprises from the Tribes.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884965761753275963" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-18" data-labels="PROJECTS/LA COSTA">
+      <div class="card-top">
+        <span class="subject">Re: [External] Phase II Testing Update</span>
+        <span class="meta">Dec 18, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Cataloging of the recovered cultural materials is complete, and Destiny and Del return to the site on Tuesday, Dec 22, to finish the field documentation.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/LA COSTA</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1880258940297972624" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-18" data-labels="PROJECTS/LA COSTA/LENDERS &amp; ADMIN">
+      <div class="card-top">
+        <span class="subject">Re: Items needed for feasibility study - Urgent</span>
+        <span class="meta">Dec 18, 2026 · lindsay@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Lindsay sent Michael Watkins the other hotel operators she has spoken with: Pacifica Host as the alternative to Casetta, plus Common Thread and Palisociety. Your item 11 (invoices with proof of payment) is still open from the last digest.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/LA COSTA/LENDERS &amp; ADMIN</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884320608335272976" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-18" data-labels="PROJECTS/LA COSTA/PROPOSALS|PROJECTS/LA COSTA">
+      <div class="card-top">
+        <span class="subject">FW: RE: La Costa Hotel (Underground Fire Service Design) #260268</span>
+        <span class="meta">Dec 18, 2026 · pcoyle@coyleresidential.com</span>
+      </div>
+      <div class="summary">Shane Baker (Symons Fire Protection) answered Patrick&#x27;s questions, and Patrick replied with follow-ups. A revised civil plan is expected next week and will be sent to Symons.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/LA COSTA/PROPOSALS</span><span class="label-tag">PROJECTS/LA COSTA</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1863925516021879222" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-18" data-labels="PROJECTS/SANFORD 145/RFI">
+      <div class="card-top">
+        <span class="subject">Re: RFI and Submittal Tracking</span>
+        <span class="meta">Dec 18, 2026 · cody@brownbagbuilders.com</span>
+      </div>
+      <div class="summary">Cody shared the updated Sanford 145 RFI and submittal tracking sheet for Friday.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/SANFORD 145/RFI</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1883678650279608900" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-20" data-labels="">
+      <div class="card-top">
+        <span class="subject">Current Enrollment Project Status [145 Sanford Street]</span>
+        <span class="meta">Dec 20, 2026 · noreply@paladinriskmanagement.com</span>
+      </div>
+      <div class="summary">Paladin lists 30 trades enrolled on the Sanford 145 wrap policy, with Capacity Construction and Snyder Diamond excluded. Email enrollments@paladinriskmanagement.com if any trades are missing, and plan for an enrolled contracts report plus the certificate of occupancy at closeout.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885091538160003433" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-20" data-labels="">
+      <div class="card-top">
+        <span class="subject">[PRM] COI - Monthly Reminder for 145 Sanford Street</span>
+        <span class="meta">Dec 20, 2026 · certificates@paladinriskmanagement.com</span>
+      </div>
+      <div class="summary">Paladin&#x27;s monthly COI compliance report for Sanford 145 is attached as a PDF, and Paladin says no action is needed.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885084284565679222" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">New login to your DiskStation</span>
+        <span class="meta">Dec 18, 2026 · ivan@thebrownstudio.com (Synology)</span>
+      </div>
+      <div class="summary">Synology flagged a new login to Studio-Server under your account on Dec 18 at 9:17 AM, from the DS file app on an iPhone 15 Pro Max, located near Tijuana. If that wasn&#x27;t you, change the password.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884935152900782813" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <div class="section" data-section="low">
+    <div class="section-head">
+      <span class="count-pill pill-low">15</span>
+      <h2>Low Priority</h2>
+    </div>
+    <div class="card low" data-date="2026-12-21" data-labels="">
+      <div class="card-top">
+        <span class="subject">This week’s Client Updates are ready to publish</span>
+        <span class="meta">Dec 21, 2026 · notifications@buildertrend.net</span>
+      </div>
+      <div class="summary">Buildertrend client updates covering Dec 13–21 are ready to send.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885198307870021553" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-21" data-labels="">
+      <div class="card-top">
+        <span class="subject">You have 1 unread notification on Monograph</span>
+        <span class="meta">Dec 21, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph notification: 16 tasks overdue.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885190753991639821" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">Weekly Timesheet Reminder</span>
+        <span class="meta">Dec 18, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph reminder to fill in this week&#x27;s timesheet.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884964259775330155" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-21" data-labels="">
+      <div class="card-top">
+        <span class="subject">TBS TEST - Dec 21, 2026</span>
+        <span class="meta">Dec 21, 2026 · data-studio-noreply@google.com</span>
+      </div>
+      <div class="summary">Scheduled delivery of the TBS TEST report from Data Studio.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885174034526816092" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-20" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue RFIs (Dec 20)</span>
+        <span class="meta">Dec 20, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Same as the Dec 21 Procore RFI reminder (RFIs 36 and 19), so this one can be skipped.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885092660276601600" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-20" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue submittals (Dec 20)</span>
+        <span class="meta">Dec 20, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Same as the Dec 21 Procore submittal reminder (17.0 and 22.0), so this one can be skipped.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885089084572351609" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-19" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue RFIs (Dec 19)</span>
+        <span class="meta">Dec 19, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Same as the Dec 21 Procore RFI reminder, so this one can be skipped.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885002048829312483" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-19" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue submittals (Dec 19)</span>
+        <span class="meta">Dec 19, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Same as the Dec 21 Procore submittal reminder, so this one can be skipped.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884998329189450417" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-18" data-labels="permits@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Moderator&#x27;s spam report for permits@thebrownstudio.com</span>
+        <span class="meta">Dec 18, 2026 · permits@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Google Groups is holding suspicious messages to the permits group in moderation. They&#x27;ll be discarded unless approved.</div>
+      <div class="labels-row"><span class="label-tag">permits@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884954291571719250" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-19" data-labels="permits@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Eat + Shop + Bring the Family to the Farmers Market + Support Local!</span>
+        <span class="meta">Dec 19, 2026 · permits@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Farmers market newsletter (Santa visit, kids&#x27; holiday art, live music).</div>
+      <div class="labels-row"><span class="label-tag">permits@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885043909846741278" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-18" data-labels="EMAILS/graham@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">We&#x27;re updating our terms and conditions</span>
+        <span class="meta">Dec 18, 2026 · notices@buildertrend.com</span>
+      </div>
+      <div class="summary">Buildertrend&#x27;s terms and privacy notice change on Jan 18, 2027, and no action is needed.</div>
+      <div class="labels-row"><span class="label-tag">EMAILS/graham@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884966884408285127" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-19" data-labels="EMAILS/tyler@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Update to our Terms of Service</span>
+        <span class="meta">Dec 19, 2026 · noreply@accounts.notifications.epicgames.com</span>
+      </div>
+      <div class="summary">Epic Games is updating its Terms of Service and arbitration process.</div>
+      <div class="labels-row"><span class="label-tag">EMAILS/tyler@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885035429277706731" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-18" data-labels="studio@thebrownstudio.com|EMAILS/michelle@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Update to our Terms of Service</span>
+        <span class="meta">Dec 18, 2026 · noreply@accounts.notifications.epicgames.com</span>
+      </div>
+      <div class="summary">The same Epic Games terms notice, received at other studio addresses.</div>
+      <div class="labels-row"><span class="label-tag">studio@thebrownstudio.com</span><span class="label-tag">EMAILS/michelle@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884939525150033441" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">An idea for what&#x27;s next for The Brown Studio</span>
+        <span class="meta">Dec 18, 2026 · ryan.s@profranchise.info</span>
+      </div>
+      <div class="summary">Unsolicited franchise-consulting pitch (follow-up).</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884208496041539058" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-18" data-labels="">
+      <div class="card-top">
+        <span class="subject">200+ projects, yet growth stalls</span>
+        <span class="meta">Dec 18, 2026 · karlie@franchiselifthq.com</span>
+      </div>
+      <div class="summary">Unsolicited franchise-consulting pitch.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1884927590277969039" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <footer>Built from unread inbox threads that are new or have new messages since the previous digest (Dec 18). Threads already reported with no new messages are left out. Dates are Pacific time.</footer>
+</div>
+</body>
+</html>
