@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inbox Digest — December 25, 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card-bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --urgent: #dc2626;
+    --action: #d97706;
+    --fyi: #2563eb;
+    --low: #6b7280;
+    --chip-bg: #f3f4f6;
+    --chip-text: #374151;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card-bg: #1e2128;
+      --text: #e8eaed;
+      --muted: #9aa1ac;
+      --border: #2c3038;
+      --chip-bg: #262a32;
+      --chip-text: #c7cbd1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --card-bg: #1e2128; --text: #e8eaed; --muted: #9aa1ac; --border: #2c3038;
+    --chip-bg: #262a32; --chip-text: #c7cbd1;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --card-bg: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e5e7eb;
+    --chip-bg: #f3f4f6; --chip-text: #374151;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section { margin-bottom: 36px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-head h2 { font-size: 1.05rem; margin: 0; }
+  .count-pill {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    color: #fff; min-width: 18px; text-align: center; display: inline-block;
+  }
+  .pill-urgent { background: var(--urgent); }
+  .pill-action { background: var(--action); }
+  .pill-fyi { background: var(--fyi); }
+  .pill-low { background: var(--low); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .card.urgent { border-left: 4px solid var(--urgent); }
+  .card.action { border-left: 4px solid var(--action); }
+  .card.fyi { border-left: 4px solid var(--fyi); }
+  .card.low { border-left: 4px solid var(--low); }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .subject { font-weight: 600; font-size: 1rem; }
+  .meta { font-size: 0.82rem; color: var(--muted); }
+  .summary { margin: 8px 0; }
+  .labels-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .label-tag {
+    font-size: 0.72rem; background: var(--chip-bg); color: var(--chip-text);
+    border-radius: 5px; padding: 2px 8px; border: 1px solid var(--border);
+  }
+  .thread-link { font-size: 0.85rem; }
+  .thread-link a { color: var(--fyi); text-decoration: none; }
+  .thread-link a:hover { text-decoration: underline; }
+  .draft {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+  }
+  .draft-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="section" data-section="urgent">
+    <div class="section-head">
+      <span class="count-pill pill-urgent">2</span>
+      <h2>Urgent</h2>
+    </div>
+    <div class="card urgent" data-date="2026-12-25" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have an overdue submittal</span>
+        <span class="meta">Dec 25, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Sanford 145 submittal 17.0 (Windows and Sliding Doors, due Nov 26) is still overdue. No revised South Coast set has come in since Cody&#x27;s Dec 23 change to sidelights 301 and 309, so there is nothing new to approve yet.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885542114754517688" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+Submittal 17.0 is still on hold until South Coast sends a revised window set. It needs to include the M04 size, matching M08 and M09 heights, and Cody&#x27;s Dec 23 change to sidelights 301 and 309 (84&quot; ROs, nailfin). We&#x27;ll review it and return the submittal in Procore once we have it.
+Best,
+Ivan</div>
+    </div>
+    <div class="card urgent" data-date="2026-12-25" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue RFIs</span>
+        <span class="meta">Dec 25, 2026 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Same two Sanford 145 RFIs as yesterday: RFI 36 (Mezz Deck Drains Down to Level 1, due Dec 15) and RFI 19 (Fence Exhibit - West Side PL, due Sep 30).</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885545633933125142" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+Following up on the two open Sanford RFIs. For RFI 36, do the marked-up waste and water layouts Logan sent on Tuesday cover what you need, or is something still open? For RFI 19, could you extend the due date in Procore if it&#x27;s still only waiting on the neighbor agreement?
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="action">
+    <div class="section-head">
+      <span class="count-pill pill-action">2</span>
+      <h2>Action Needed</h2>
+    </div>
+    <div class="card action" data-date="2026-12-24" data-labels="PROJECTS/HILLTOP HOTEL">
+      <div class="card-top">
+        <span class="subject">RE: Hilltop Motel</span>
+        <span class="meta">Dec 24, 2026 · dolvin@4c.engineering</span>
+      </div>
+      <div class="summary">Dolvin (4C Engineering) finds the new Morse St driveway only climbs to about 43.5&#x27;, roughly 2.3&#x27; below the 45.8&#x27; finish floor, so the design team needs to choose between a steep (about 12%) parking slope and a stem wall, raise the existing east block wall 1 to 1.5&#x27;, and add a wall of nearly 2.5&#x27; at the southeast corner.</div>
+      <div class="labels-row"><span class="label-tag">PROJECTS/HILLTOP HOTEL</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1880786950332336625" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Dolvin,
+Thank you for looking at this before the break. We&#x27;ll review the two parking options (the 12% slope or a stem wall) and the added wall heights on the east and southeast sides with Lindsay, Eric and Hailee, and check Oceanside&#x27;s height limit for walls along the street. Once we&#x27;ve settled on a direction, we&#x27;ll send you an updated site plan and any questions after the holidays.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-24" data-labels="VK/HIGH|- REPLY|PROJECTS/CLEARVIEW DECK">
+      <div class="card-top">
+        <span class="subject">Re: CLEARVIEW DECK - MEETING METERIAL</span>
+        <span class="meta">Dec 24, 2026 · john@thisiscampfire.com</span>
+      </div>
+      <div class="summary">John Resnick replied warmly to Lindsay&#x27;s Dec 17 note and is expecting the updated Clearview deck design to review over the holidays; no email sending it to him turned up.</div>
+      <div class="labels-row"><span class="label-tag">VK/HIGH</span><span class="label-tag">- REPLY</span><span class="label-tag">PROJECTS/CLEARVIEW DECK</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-a:r8115477731474144927" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi John,
+Thank you, and Merry Christmas to you and the team! I&#x27;m pulling together the updated Clearview deck package, with the current renderings, site plan and inspiration images for the new view deck over the fire pit area, and will send it as soon as it&#x27;s ready. Would a day in early January work for you to go over it together?
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="fyi">
+    <div class="section-head">
+      <span class="count-pill pill-fyi">0</span>
+      <h2>FYI</h2>
+    </div>
+  </div>
+  <div class="section" data-section="low">
+    <div class="section-head">
+      <span class="count-pill pill-low">1</span>
+      <h2>Low Priority</h2>
+    </div>
+    <div class="card low" data-date="2026-12-25" data-labels="">
+      <div class="card-top">
+        <span class="subject">You have 1 unread notification on Monograph</span>
+        <span class="meta">Dec 25, 2026 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph notification: 16 tasks overdue, the same count as yesterday.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885553140509663348" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <footer>Built from unread inbox threads that are new or have new messages since the previous digest (Dec 24). Threads already reported with no new messages are left out. Dates are Pacific time.</footer>
+</div>
+</body>
+</html>
