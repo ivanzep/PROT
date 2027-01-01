@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inbox Digest — January 1, 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card-bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --urgent: #dc2626;
+    --action: #d97706;
+    --fyi: #2563eb;
+    --low: #6b7280;
+    --chip-bg: #f3f4f6;
+    --chip-text: #374151;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card-bg: #1e2128;
+      --text: #e8eaed;
+      --muted: #9aa1ac;
+      --border: #2c3038;
+      --chip-bg: #262a32;
+      --chip-text: #c7cbd1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --card-bg: #1e2128; --text: #e8eaed; --muted: #9aa1ac; --border: #2c3038;
+    --chip-bg: #262a32; --chip-text: #c7cbd1;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --card-bg: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e5e7eb;
+    --chip-bg: #f3f4f6; --chip-text: #374151;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section { margin-bottom: 36px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-head h2 { font-size: 1.05rem; margin: 0; }
+  .count-pill {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    color: #fff; min-width: 18px; text-align: center; display: inline-block;
+  }
+  .pill-urgent { background: var(--urgent); }
+  .pill-action { background: var(--action); }
+  .pill-fyi { background: var(--fyi); }
+  .pill-low { background: var(--low); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .card.urgent { border-left: 4px solid var(--urgent); }
+  .card.action { border-left: 4px solid var(--action); }
+  .card.fyi { border-left: 4px solid var(--fyi); }
+  .card.low { border-left: 4px solid var(--low); }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .subject { font-weight: 600; font-size: 1rem; }
+  .meta { font-size: 0.82rem; color: var(--muted); }
+  .summary { margin: 8px 0; }
+  .labels-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .label-tag {
+    font-size: 0.72rem; background: var(--chip-bg); color: var(--chip-text);
+    border-radius: 5px; padding: 2px 8px; border: 1px solid var(--border);
+  }
+  .thread-link { font-size: 0.85rem; }
+  .thread-link a { color: var(--fyi); text-decoration: none; }
+  .thread-link a:hover { text-decoration: underline; }
+  .draft {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+  }
+  .draft-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="section" data-section="urgent">
+    <div class="section-head">
+      <span class="count-pill pill-urgent">3</span>
+      <h2>Urgent</h2>
+    </div>
+    <div class="card urgent" data-date="2026-12-31" data-labels="">
+      <div class="card-top">
+        <span class="subject">8011479 - Draw# 9 - - 145 Sanford St</span>
+        <span class="meta">Dec 31, 2026 · kla@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Conventus won&#x27;t approve Sanford Draw 9 until it gets a lien waiver completed and signed with the general contractor, and nobody has taken it on: Karen A. says Cody handles the draws, and Cody hasn&#x27;t replied in this thread.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886055708352789313" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Cody,
+Are you handling the lien waiver for Sanford Draw 9? Brendan at Conventus can&#x27;t approve the draw until it&#x27;s completed and signed with the GC, and Karen A. isn&#x27;t working on it.
+The form attached is titled as an unconditional waiver on progress payment. Could you confirm with Brendan that it&#x27;s the right form before anyone signs, since this payment hasn&#x27;t come through yet? Let me know if you need anything from me.
+Best,
+Ivan</div>
+    </div>
+    <div class="card urgent" data-date="2027-01-01" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have an overdue submittal</span>
+        <span class="meta">Jan 1, 2027 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">Sanford 145 submittal 17.0 (Windows and Sliding Doors, due Nov 26) is still overdue, and I found no email since Dec 28 with a revised South Coast window set.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886176336606153105" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+Submittal 17.0 is still on hold until South Coast sends a revised window set. It needs to include the M04 size, matching M08 and M09 heights, and Cody&#x27;s Dec 23 change to sidelights 301 and 309 (84&quot; ROs, nailfin). Do you know when we can expect it? We&#x27;ll review it and return the submittal in Procore once we have it.
+Best,
+Ivan</div>
+    </div>
+    <div class="card urgent" data-date="2027-01-01" data-labels="">
+      <div class="card-top">
+        <span class="subject">Action Required: You have 2 overdue RFIs</span>
+        <span class="meta">Jan 1, 2027 · notifications@us02.procoretech.com</span>
+      </div>
+      <div class="summary">The same two Sanford 145 RFIs are still overdue: RFI 36 (Mezz Deck Drains Down to Level 1, due Dec 15) and RFI 19 (Fence Exhibit - West Side PL, due Sep 30). Laurel said on Dec 28 that Logan&#x27;s plumbing notes can be discussed next week.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886179820272274234" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+Following up on the two open Sanford RFIs. When you go over Logan&#x27;s plumbing notes next week, could you confirm whether they cover RFI 36 or if something is still open? For RFI 19, could you extend the due date in Procore if it&#x27;s still only waiting on the neighbor agreement?
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="action">
+    <div class="section-head">
+      <span class="count-pill pill-action">3</span>
+      <h2>Action Needed</h2>
+    </div>
+    <div class="card action" data-date="2026-12-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">Sanford 8 Pink Signature Documents</span>
+        <span class="meta">Dec 30, 2026 · Montana@cabuilderservices.com</span>
+      </div>
+      <div class="summary">Montana McCleskey sent Cody (you&#x27;re copied) the Preliminary Public Report package to review and sign: RE 603B, RE 612, RE 612A and the Delegation of Authority. The Department of Real Estate also needs $4,620 in filing fees, by check or by credit card on the RE 909 form.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886050594549783513" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Cody,
+Montana sent the Pink report package for Sanford 8. Are you reviewing and signing these, or do you need anything from me first? Montana also needs to know whether the $4,620 DRE filing fee will be paid by check or credit card. Montana is back in the office on January 5, so it would be good to have the signed copies ready by then.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">Sanford 8 Signature Document for Conditional and Final Report</span>
+        <span class="meta">Dec 30, 2026 · Montana@cabuilderservices.com</span>
+      </div>
+      <div class="summary">Second package for Cody to review and sign, for the Conditional and Final Public Reports: RE 624 (signature on page 35), the Notification to Buyer, and certifications for the sample purchase agreement and grant deed.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886050802637055981" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Cody,
+This is the second Sanford 8 package from Montana, for the Conditional and Final reports. The RE 624 needs a careful read before you sign page 35, since it describes the offering. If you&#x27;d like me to check any of the project information against our plans, let me know which sections.
+Best,
+Ivan</div>
+    </div>
+    <div class="card action" data-date="2026-12-28" data-labels="">
+      <div class="card-top">
+        <span class="subject">Sanford (In-Person) Budget Update/Finish Selections Discussion</span>
+        <span class="meta">Dec 28, 2026 · lbuckley@hallmarkcommunities.com</span>
+      </div>
+      <div class="summary">Laurel&#x27;s calendar invite for an in-person Sanford budget and finish selections meeting at The Brown Studio on Tuesday, Jan 19, 2:30–3:30 PM, with a response requested.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885856899706577661" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+      <div class="draft">
+        <div class="draft-label">Drafted reply</div>Hi Laurel,
+Thanks for setting this up. January 19 at 2:30 PM at our office works for me. If there&#x27;s a budget update or finish list you&#x27;d like us to review beforehand, please send it over.
+Best,
+Ivan</div>
+    </div>
+  </div>
+  <div class="section" data-section="fyi">
+    <div class="section-head">
+      <span class="count-pill pill-fyi">5</span>
+      <h2>FYI</h2>
+    </div>
+    <div class="card fyi" data-date="2026-12-28" data-labels="">
+      <div class="card-top">
+        <span class="subject">RE: [External] La Costa Boutique Hotel - Revised Controlled Grade Procedure 12/21/2026</span>
+        <span class="meta">Dec 28, 2026 · jasonl@sanpasqualtribe.org</span>
+      </div>
+      <div class="summary">The San Pasqual Band is happy with the La Costa Controlled Grading Procedure and has no further comments or revisions.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885211874966788582" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-30" data-labels="">
+      <div class="card-top">
+        <span class="subject">La Costa Boutique Hotel - Phase II Report Update</span>
+        <span class="meta">Dec 30, 2026 · destinycolocho.rpa@gmail.com</span>
+      </div>
+      <div class="summary">Destiny Colocho is finishing the Phase II Archaeological Assessment Report and expects to send it to Lindsay for review next week (week of Jan 4).</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886031844581667021" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-28" data-labels="">
+      <div class="card-top">
+        <span class="subject">RE: RE: La Costa Hotel (Underground Fire Service Design) #260268</span>
+        <span class="meta">Dec 28, 2026 · SBaker@symonsfp.com</span>
+      </div>
+      <div class="summary">Shane Baker (Symons) wants to review the latest civil plans before taking the fire service design further, and asked Patrick Coyle to send them once they&#x27;re done.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1863925516021879222" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2026-12-28" data-labels="">
+      <div class="card-top">
+        <span class="subject">Re: November IT Invoice Reminder</span>
+        <span class="meta">Dec 28, 2026 · victoria@exploredigital.com</span>
+      </div>
+      <div class="summary">Explore Digital asked Karen Bates to pay December IT invoice 234043 ($675.69, due Dec 23) to avoid late fees. You&#x27;re copied, and there&#x27;s no reply in the thread yet.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1885303871462286995" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card fyi" data-date="2027-01-01" data-labels="">
+      <div class="card-top">
+        <span class="subject">Disclosure About Your Retirement Plan: Automatic Deferral Increase Notice</span>
+        <span class="meta">Jan 1, 2027 · donotreply@paychex.com</span>
+      </div>
+      <div class="summary">Paychex posted your 401(k) Automatic Deferral Increase Notice, which covers an automatic increase to your contribution rate. The new amount is only shown in Paychex Flex, under Retirement &gt; Documents.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886184757155531619" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <div class="section" data-section="low">
+    <div class="section-head">
+      <span class="count-pill pill-low">5</span>
+      <h2>Low Priority</h2>
+    </div>
+    <div class="card low" data-date="2027-01-01" data-labels="">
+      <div class="card-top">
+        <span class="subject">You have 1 unread notification on Monograph</span>
+        <span class="meta">Jan 1, 2027 · no-reply@monograph.com</span>
+      </div>
+      <div class="summary">Monograph notification: 16 tasks overdue, the same count as on Dec 28.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886187318592779582" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2027-01-01" data-labels="">
+      <div class="card-top">
+        <span class="subject">[brownstudio.us5.quickconnect.to] Monthly Drive Health Report on Studio-Server - Healthy</span>
+        <span class="meta">Jan 1, 2027 · ivan@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Monthly Synology report for Studio-Server: no drive problems.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886175332071928750" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2027-01-01" data-labels="">
+      <div class="card-top">
+        <span class="subject">[10-0-17-195.studio-server-2.direct.quickconnect.to] Monthly drive health report on Studio-server-2 - Healthy</span>
+        <span class="meta">Jan 1, 2027 · ivan@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Monthly Synology report for Studio-server-2: no drive problems.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886173633650543993" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-31" data-labels="permits@thebrownstudio.com">
+      <div class="card-top">
+        <span class="subject">Eat + Shop + Bring the Family to the Farmers Market + Support Local!</span>
+        <span class="meta">Dec 31, 2026 · permits@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Leucadia 101 newsletter for the New Year farmers market, with a kids&#x27; art project and live music.</div>
+      <div class="labels-row"><span class="label-tag">permits@thebrownstudio.com</span></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886147217479822844" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+    <div class="card low" data-date="2026-12-31" data-labels="">
+      <div class="card-top">
+        <span class="subject">Moderator&#x27;s spam report for website@thebrownstudio.com</span>
+        <span class="meta">Dec 31, 2026 · website@thebrownstudio.com</span>
+      </div>
+      <div class="summary">Google Groups is holding one message as likely spam, a Square low stock alert. It will be discarded unless a moderator approves it.</div>
+      <div class="labels-row"></div>
+      <div class="thread-link"><a href="https://mail.google.com/mail/?authuser=ivan@thebrownstudio.com#all/thread-f:1886139409571504680" target="_blank" rel="noopener">Open thread in Gmail &rarr;</a></div>
+    </div>
+  </div>
+  <footer>Built from unread inbox threads that are new or have new messages since the previous digest (Dec 28). Threads already reported with no new messages are left out. Dates are Pacific time.</footer>
+</div>
+</body>
+</html>
