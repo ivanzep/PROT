@@ -796,6 +796,54 @@
       white-space: nowrap;
     }
 
+    /* ---- similar names ------------------------------------------------ */
+
+    .group-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+    .name-group {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      min-width: 0;
+    }
+
+    .name-group summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Grid on a summary drops the native disclosure marker. */
+    .name-group .group-label::before { content: "\25B8"; margin-right: 7px; color: var(--muted); }
+    .name-group[open] .group-label::before { content: "\25BE"; }
+    .name-group .group-label { font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+    .name-group .group-label .hint { font-weight: 400; margin-left: 6px; }
+    .name-group .group-time { font-variant-numeric: tabular-nums; }
+    .name-group select.project-select { width: 150px; }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 5px 10px 5px 28px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .inline-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .inline-label select { width: auto; padding: 4px 6px; font-size: 12px; }
+
     /* ---- tables ----------------------------------------------------- */
 
     /* Wide tables scroll inside their own box; they never widen the card. */
@@ -1103,17 +1151,15 @@
         <h2>Projects</h2>
         <div class="pills" id="projectStatusPills"></div>
         <div class="btn-row" style="margin-top:10px">
-          <button id="importProjectsBtn">Import projects JSON</button>
-          <button id="exportProjectsBtn">Export projects JSON</button>
+          <button id="importProjectsBtn">Open projects file</button>
+          <button id="exportProjectsBtn">Save projects file</button>
         </div>
         <input type="file" id="projectsFileInput" accept=".json" hidden>
         <p class="hint" style="margin-bottom:0">
-          Assign a project per session in the Sessions table, or batch-assign
-          to everything the filters currently show. Assignments live only in
-          an exported file, not the browser - export after assigning, and use
-          <strong>Import projects JSON</strong> (or drop the file onto the Log
-          files box above, with or without log files alongside it) to reload
-          it on this or any other machine.
+          Projects are kept in their own file, never inside the activity
+          logs. Use <strong>Save projects file</strong> once to create it, or
+          <strong>Open projects file</strong> to continue with an existing one.
+          <span id="projectsAutosaveHint"></span>
         </p>
       </section>
 
@@ -1257,6 +1303,42 @@
           <div class="card-head">
             <span class="card-head-title">
               <button type="button" class="collapse-toggle" aria-expanded="true" title="Collapse section">&#9662;</button>
+              <h2>Similar names</h2>
+            </span>
+            <div class="head-tools">
+              <div class="hint" id="groupNote"></div>
+              <label class="inline-label">Match
+                <select id="groupLevel">
+                  <option value="loose">Loose</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="strict">Strict</option>
+                </select>
+              </label>
+              <label class="inline-label">Sort by
+                <select id="groupSort">
+                  <option value="time" selected>Most time</option>
+                  <option value="name">Name</option>
+                  <option value="count">Most names</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="section-body">
+            <p class="hint" style="margin:0 0 10px">
+              Focus sessions whose file name or window title looks alike. Picking a
+              project on a group assigns it to every session in that group that the
+              filters currently show.
+            </p>
+            <div class="group-list" id="groupList"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="panel">
+        <section class="collapsible">
+          <div class="card-head">
+            <span class="card-head-title">
+              <button type="button" class="collapse-toggle" aria-expanded="true" title="Collapse section">&#9662;</button>
               <h2>Sessions</h2>
             </span>
             <div class="head-tools">
@@ -1322,6 +1404,11 @@
       projectAssignments: new Map(), // entryKey(entry) -> project name, loaded/saved as a sidecar file
       knownProjects: new Set(),      // every project name ever seen, for the dropdowns - never auto-pruned
       projectsDirty: false,          // true once assignments differ from the last loaded/exported file
+      projectsFile: null,            // FileSystemFileHandle every change is written back to, once picked
+      projectsSaveError: '',         // why the last automatic save failed, '' if it didn't
+      mergedKeys: new Map(),         // key of a merged session -> keys of the log rows behind it
+      openGroups: new Set(),         // labels of expanded groups in Similar names
+      nameGroups: [],                // groups as last rendered, for the project dropdowns
       selectedSessionKeys: new Set(), // entryKey(entry) values checked in the Sessions table right now
       lastSessionCheckboxIndex: null, // anchor row for shift-click range selection
       timelineZoom: 1,                // 1 = whole day fits; higher scrolls horizontally
@@ -1362,7 +1449,8 @@
       'zoomResetBtn', 'zoomReadout', 'expandOverlaps', 'resetColumnsBtn',
       'sessionsTable', 'sessionHead', 'appFilterNote', 'fileFilterNote',
       'dedupToggle', 'dedupToleranceMs', 'rangeSelectionBar', 'rangeSelectionNote',
-      'rangeProjectSelect', 'rangeProjectNew', 'rangeAssignBtn', 'rangeClearBtn'
+      'rangeProjectSelect', 'rangeProjectNew', 'rangeAssignBtn', 'rangeClearBtn',
+      'projectsAutosaveHint', 'groupNote', 'groupLevel', 'groupSort', 'groupList'
     ]) {
       els[id] = document.getElementById(id);
     }
@@ -1649,39 +1737,129 @@
     /** Returns true (and applies the file) if `text` is a projects file; false otherwise. */
     function loadIfProjectsFile(text) {
       if (!looksLikeProjectsFile(text)) return false;
+      // Anything assigned before loading is not in that file yet.
+      const hadUnsaved = state.projectsDirty;
       const parsed = JSON.parse(text);
       for (const [key, project] of Object.entries(parsed.assignments || {})) {
         if (typeof project !== 'string' || !project.trim()) continue;
         state.projectAssignments.set(key, project.trim());
         state.knownProjects.add(project.trim());
       }
-      state.projectsDirty = false; // freshly loaded content matches the file on disk
+      state.projectsDirty = hadUnsaved;
+      if (hadUnsaved) scheduleProjectsSave();
       refresh();
       return true;
     }
 
     function getProject(entry) {
-      return state.projectAssignments.get(entryKey(entry)) || '';
+      return projectForKey(entryKey(entry));
+    }
+
+    /** A merged session has no row of its own in the log, so its project is
+     *  kept on the rows behind it. Otherwise it would vanish as soon as
+     *  merging is switched off or its tolerance changes. */
+    function projectForKey(key) {
+      const own = state.projectAssignments.get(key);
+      if (own) return own;
+      for (const rowKey of state.mergedKeys.get(key) || []) {
+        const project = state.projectAssignments.get(rowKey);
+        if (project) return project;
+      }
+      return '';
     }
 
     function setProjectByKey(key, project) {
       const trimmed = project.trim();
-      if (trimmed) {
-        state.projectAssignments.set(key, trimmed);
-        state.knownProjects.add(trimmed);
-      } else {
-        state.projectAssignments.delete(key);
+      const rowKeys = state.mergedKeys.get(key);
+      if (rowKeys) state.projectAssignments.delete(key);
+      for (const rowKey of rowKeys || [key]) {
+        if (trimmed) state.projectAssignments.set(rowKey, trimmed);
+        else state.projectAssignments.delete(rowKey);
       }
+      if (trimmed) state.knownProjects.add(trimmed);
       state.projectsDirty = true;
+      scheduleProjectsSave();
     }
 
-    function exportProjects() {
-      const assignments = {};
-      for (const [key, project] of state.projectAssignments) assignments[key] = project;
-      const payload = { version: 1, assignments };
-      downloadText('win-monitor-projects.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-      state.projectsDirty = false;
-      refresh();
+    function projectsFileText() {
+      return JSON.stringify(
+        { version: 1, assignments: Object.fromEntries(state.projectAssignments) }, null, 2);
+    }
+
+    // Chromium on a desktop can hand the page a file it may keep writing to;
+    // elsewhere (Firefox, every iPad browser) the only way out is a download.
+    const CAN_AUTOSAVE = typeof window.showSaveFilePicker === 'function';
+    const PROJECTS_FILE_TYPES = [{ description: 'Projects file', accept: { 'application/json': ['.json'] } }];
+
+    let projectsSaveTimer = null;
+    let projectsWrite = Promise.resolve();
+
+    /** Batch-assigning sets hundreds of sessions in one go; write once. */
+    function scheduleProjectsSave() {
+      if (!state.projectsFile) return;
+      clearTimeout(projectsSaveTimer);
+      projectsSaveTimer = setTimeout(saveProjectsFile, 250);
+    }
+
+    /** Writes one at a time, so an older save can never land after a newer one. */
+    function saveProjectsFile() {
+      projectsWrite = projectsWrite.then(async () => {
+        const text = projectsFileText();
+        try {
+          const writable = await state.projectsFile.createWritable();
+          await writable.write(text);
+          await writable.close();
+          state.projectsSaveError = '';
+          // Still dirty if something changed while this was being written.
+          state.projectsDirty = projectsFileText() !== text;
+        } catch (err) {
+          state.projectsSaveError = err.message || String(err);
+          state.projectsDirty = true;
+        }
+        renderProjectStatus();
+      });
+      return projectsWrite;
+    }
+
+    async function exportProjects() {
+      if (!CAN_AUTOSAVE) {
+        downloadText('win-monitor-projects.json', projectsFileText(), 'application/json;charset=utf-8');
+        state.projectsDirty = false;
+        refresh();
+        return;
+      }
+      try {
+        state.projectsFile = await window.showSaveFilePicker({
+          suggestedName: 'win-monitor-projects.json', types: PROJECTS_FILE_TYPES
+        });
+      } catch (err) {
+        if (err.name !== 'AbortError') window.alert(`Couldn't save there: ${err.message}`);
+        return;
+      }
+      await saveProjectsFile();
+    }
+
+    async function openProjectsFile() {
+      if (!CAN_AUTOSAVE) { els.projectsFileInput.click(); return; }
+      let handle;
+      try {
+        [handle] = await window.showOpenFilePicker({ types: PROJECTS_FILE_TYPES });
+      } catch (err) {
+        if (err.name !== 'AbortError') window.alert(`Couldn't open that file: ${err.message}`);
+        return;
+      }
+      // Ask while the click still counts as a user gesture. If it is refused
+      // the file still loads, it just isn't written back to.
+      const writable = await handle.requestPermission({ mode: 'readwrite' }) === 'granted';
+      const text = await (await handle.getFile()).text();
+      if (!looksLikeProjectsFile(text)) {
+        window.alert(`"${handle.name}" doesn't look like a projects file saved from this viewer.`);
+        return;
+      }
+      // Set before loading, so unsaved assignments are written to it as well.
+      state.projectsFile = writable ? handle : null;
+      state.projectsSaveError = '';
+      loadIfProjectsFile(text);
     }
 
     /** Shared <option> list for both the per-row selects and the batch-assign select. */
@@ -1706,10 +1884,17 @@
       const assigned = state.projectAssignments.size;
       const projects = state.knownProjects.size;
       pills.push(`<span class="pill">${assigned} session${assigned === 1 ? '' : 's'} assigned &middot; ${projects} project${projects === 1 ? '' : 's'}</span>`);
-      if (state.projectsDirty) {
-        pills.push('<span class="pill warn">Unsaved &mdash; export to keep</span>');
+      const fileName = state.projectsFile ? escapeHtml(state.projectsFile.name) : '';
+      if (state.projectsSaveError) {
+        pills.push(`<span class="pill warn">Couldn't save to ${fileName}: ${escapeHtml(state.projectsSaveError)}</span>`);
+      } else if (state.projectsDirty) {
+        pills.push(fileName
+          ? `<span class="pill">Saving to ${fileName}&hellip;</span>`
+          : '<span class="pill warn">Not saved &mdash; will be lost when this tab closes</span>');
+      } else if (fileName) {
+        pills.push(`<span class="pill ok">Saved to ${fileName}</span>`);
       } else if (assigned > 0) {
-        pills.push('<span class="pill ok">Matches exported file</span>');
+        pills.push('<span class="pill ok">Matches saved file</span>');
       }
       els.projectStatusPills.innerHTML = pills.join('');
 
@@ -1824,7 +2009,8 @@
           start,
           end,
           seconds: Math.max(0, (end - start) / 1000),
-          mergedCount: c.members.length
+          mergedCount: c.members.length,
+          members: c.members
         };
       });
     }
@@ -1838,6 +2024,7 @@
      * anyway.
      */
     function getWorkingEntries() {
+      state.mergedKeys.clear();
       if (!els.dedupToggle.checked) return state.entries;
       const toleranceMs = getDedupToleranceMs();
       const groups = new Map();
@@ -1849,6 +2036,9 @@
         groups.get(key).push(entry);
       }
       for (const group of groups.values()) merged.push(...mergeGroup(group, toleranceMs));
+      for (const entry of merged) {
+        if (entry.members) state.mergedKeys.set(entryKey(entry), entry.members.map(entryKey));
+      }
       merged.sort((a, b) => a.start - b.start);
       return merged;
     }
@@ -2015,6 +2205,7 @@
       renderTimeline(visible, filters);
       renderAway(visible, filters);
       renderBars(visible);
+      renderNameGroups(visible);
       renderProjectStatus();
       renderSessions(visible);
       updateDateNavButtons();
@@ -2586,6 +2777,177 @@
         </div>`).join('');
     }
 
+    // ------------------------------------------------------------------
+    // Similar names
+    // ------------------------------------------------------------------
+
+    /** Title parts that name the program or site, not what was open in it. */
+    const TITLE_SUFFIXES = new Set([
+      'google chrome', 'microsoft edge', 'mozilla firefox', 'firefox', 'vivaldi', 'brave', 'opera',
+      'google sheets', 'google docs', 'google slides', 'google drive', 'gmail', 'youtube',
+      'visual studio code', 'word', 'excel', 'powerpoint', 'outlook', 'notepad', 'paint',
+      'file explorer', 'windows explorer', 'adobe acrobat', 'microsoft teams'
+    ]);
+
+    /** Words that say which copy of something this is, not what it is. */
+    const FILLER_WORDS = new Set([
+      'the', 'and', 'of', 'for', 'to', 'in', 'on', 'new', 'untitled', 'copy', 'final', 'draft', 'current', 'rev', 'ver', 'version'
+    ]);
+
+    const MATCH_LEVELS = { loose: 0.35, normal: 0.5, strict: 0.75 };
+
+    /** The file name if there is one, else the window title without the
+     *  program's own name, unread counts, or Explorer's "and 2 more tabs". */
+    function comparableName(entry) {
+      let name = entry.file;
+      if (!name) {
+        const parts = entry.title.split(/\s+[-\u2013\u2014|]\s+/);
+        const own = [entry.app.toLowerCase(), entry.appName.toLowerCase()];
+        while (parts.length > 1) {
+          const tail = parts[parts.length - 1].trim().toLowerCase();
+          if (!TITLE_SUFFIXES.has(tail) && !own.includes(tail)) break;
+          parts.pop();
+        }
+        name = parts.join(' - ');
+      }
+      name = name.replace(/\s+and \d+ more tabs?$/i, '').replace(/\s*\(\d+\)/g, '').trim();
+      return name || entry.appName || entry.app || 'Untitled window';
+    }
+
+    /** Lower-case words that identify a name: no extension, dates, revision
+     *  numbers or filler, so "Plan-rev-C 20260428.pdf" is just "plan". */
+    function nameWords(name) {
+      const words = name
+        .replace(/\.[a-z0-9]{1,5}$/i, '')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter(word => word.length > 1 && !/^v?\d+$/.test(word) && !FILLER_WORDS.has(word));
+      return words.length ? words : [name.toLowerCase()];
+    }
+
+    function sameWord(a, b) {
+      if (a === b) return true;
+      const [short, long] = a.length < b.length ? [a, b] : [b, a];
+      return short.length >= 5 && long.startsWith(short); // report / reports
+    }
+
+    /** 0 to 1: how much of the two names is shared, longer words counting for
+     *  more. Names starting with the same two words score at least 0.6, since
+     *  that is how project files tend to be named ("LA COSTA-ASSETS",
+     *  "la_costa_email_list") however much their endings differ. */
+    function nameSimilarity(a, b) {
+      const weight = word => Math.min(word.length, 8);
+      const total = [...a, ...b].reduce((sum, word) => sum + weight(word), 0);
+      const shared = a.reduce((sum, word) => sum + (b.some(other => sameWord(word, other)) ? weight(word) : 0), 0);
+      const score = Math.min(1, (2 * shared) / total);
+      let lead = 0;
+      while (lead < a.length && lead < b.length && sameWord(a[lead], b[lead])) lead++;
+      if (lead >= 2) return Math.max(score, 0.6);
+      if (lead === 1 && a[0].length >= 5) return Math.max(score, 0.4);
+      return score;
+    }
+
+    /** What every member starts with ("LA COSTA"), or failing that the name
+     *  that took the most time. */
+    function groupLabel(names) {
+      const wordsOf = name => [...name.matchAll(/[\p{L}\p{N}]+/gu)];
+      const first = wordsOf(names[0]);
+      const others = names.slice(1).map(wordsOf);
+      let end = 0;
+      for (let i = 0; i < first.length; i++) {
+        const word = first[i][0].toLowerCase();
+        if (!others.every(words => words[i] && words[i][0].toLowerCase() === word)) break;
+        end = first[i].index + first[i][0].length;
+      }
+      return end >= 4 ? names[0].slice(0, end) : names[0];
+    }
+
+    /**
+     * Each name, biggest first, joins the group it resembles most on average,
+     * or starts its own. Averaging over members (rather than taking the
+     * closest one) stops A-like-B-like-C chains pulling unrelated names
+     * together. Comparing with a handful of members is enough, and keeps
+     * weeks of logs quick.
+     */
+    function groupNames(names, threshold) {
+      const groups = [];
+      for (const name of names) {
+        const words = nameWords(name);
+        let best = null;
+        let bestScore = threshold;
+        for (const group of groups) {
+          const score = group.words.reduce((sum, other) => sum + nameSimilarity(words, other), 0) / group.words.length;
+          if (score >= bestScore) { best = group; bestScore = score; }
+        }
+        if (!best) { best = { names: [], words: [] }; groups.push(best); }
+        best.names.push(name);
+        if (best.words.length < 8) best.words.push(words);
+      }
+      return groups.map(group => group.names);
+    }
+
+    function renderNameGroups(visible) {
+      const byName = new Map();
+      for (const entry of visible) {
+        if (entry.type !== 'active') continue;
+        const name = comparableName(entry);
+        if (!byName.has(name)) byName.set(name, { name, seconds: 0, entries: [] });
+        const item = byName.get(name);
+        item.seconds += entry.seconds;
+        item.entries.push(entry);
+      }
+      const items = [...byName.values()].sort((a, b) => b.seconds - a.seconds);
+      const all = groupNames(items.map(item => item.name), MATCH_LEVELS[els.groupLevel.value]).map(names => {
+        const members = names.map(name => byName.get(name));
+        return {
+          label: groupLabel(names),
+          members,
+          seconds: members.reduce((sum, item) => sum + item.seconds, 0),
+          entries: members.flatMap(item => item.entries)
+        };
+      });
+
+      const order = {
+        time: (a, b) => b.seconds - a.seconds,
+        name: (a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }),
+        count: (a, b) => b.members.length - a.members.length || b.seconds - a.seconds
+      }[els.groupSort.value];
+      // Names nothing else resembles go last, whatever the order: the groups
+      // are the point, but leaving the rest out would hide time.
+      const isGroup = group => group.members.length > 1;
+      const groups = all.filter(isGroup).sort(order);
+      const singles = all.filter(group => !isGroup(group)).sort(order);
+      state.nameGroups = [...groups, ...singles];
+
+      els.groupNote.textContent = items.length
+        ? `${groups.length} group${groups.length === 1 ? '' : 's'}, ${singles.length} name${singles.length === 1 ? '' : 's'} on ${singles.length === 1 ? 'its' : 'their'} own`
+        : '';
+      if (!items.length) {
+        els.groupList.innerHTML = '<div class="empty">No focus time in view.</div>';
+        return;
+      }
+
+      els.groupList.innerHTML = state.nameGroups.map((group, index) => {
+        const projects = new Set(group.entries.map(getProject));
+        const project = projects.size === 1 ? [...projects][0] : '';
+        const blankLabel = projects.size > 1 ? 'Mixed' : '&mdash;';
+        const count = isGroup(group) ? `<span class="hint">${group.members.length} names</span>` : '';
+        const byLabel = els.groupSort.value === 'name'
+          ? [...group.members].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+          : group.members;
+        return `
+        <details class="name-group" data-label="${escapeHtml(group.label)}"${state.openGroups.has(group.label) ? ' open' : ''}>
+          <summary>
+            <span class="group-label">${escapeHtml(group.label)}${count}</span>
+            <span class="group-time">${formatDuration(group.seconds)}</span>
+            <select class="project-select" data-group="${index}" aria-label="Project for ${escapeHtml(group.label)}">${buildProjectOptionsHtml(project, { blankLabel, includeNewOption: true })}</select>
+          </summary>
+          ${byLabel.map(item => `<div class="name-row"><span>${escapeHtml(item.name)}</span><span class="group-time">${formatDuration(item.seconds)}</span></div>`).join('')}
+        </details>`;
+      }).join('');
+    }
+
     function renderSessions(visible) {
       // A row rendered here is the only thing that counts as "selectable" -
       // prune any selection left over from before a filter change hid it, so
@@ -3005,7 +3367,7 @@
 
     els.exportProjectsBtn.addEventListener('click', exportProjects);
 
-    els.importProjectsBtn.addEventListener('click', () => els.projectsFileInput.click());
+    els.importProjectsBtn.addEventListener('click', openProjectsFile);
     els.projectsFileInput.addEventListener('change', async event => {
       const file = event.target.files[0];
       event.target.value = '';
@@ -3014,6 +3376,38 @@
       if (!loadIfProjectsFile(text)) {
         window.alert(`"${file.name}" doesn't look like a projects file exported from this viewer.`);
       }
+    });
+
+    els.projectsAutosaveHint.textContent = CAN_AUTOSAVE
+      ? 'After that, every change is written to that file automatically.'
+      : 'This browser can only download a copy, so save again after changes. Chrome, Edge or Vivaldi on a computer can save automatically.';
+
+    window.addEventListener('beforeunload', event => {
+      if (state.projectsDirty) event.preventDefault();
+    });
+
+    for (const id of ['groupLevel', 'groupSort']) els[id].addEventListener('change', refresh);
+
+    // toggle doesn't bubble, hence the capture phase.
+    els.groupList.addEventListener('toggle', event => {
+      const label = event.target.dataset.label;
+      if (event.target.open) state.openGroups.add(label); else state.openGroups.delete(label);
+    }, true);
+
+    els.groupList.addEventListener('change', event => {
+      const select = event.target.closest('select.project-select');
+      if (!select) return;
+      const group = state.nameGroups[Number(select.dataset.group)];
+      let value = select.value;
+      if (value === '__new__') value = (window.prompt('New project name:') || '').trim();
+      if (!value && select.value === '__new__') { refresh(); return; } // cancelled
+      const changing = group.entries.filter(entry => getProject(entry) && getProject(entry) !== value).length;
+      const question = value
+        ? `This reassigns ${changing} session(s) currently set to a different project to "${value}". Continue?`
+        : `This removes the project from ${changing} session(s). Continue?`;
+      if (changing && !window.confirm(question)) { refresh(); return; }
+      for (const entry of group.entries) setProjectByKey(entryKey(entry), value);
+      refresh();
     });
 
     els.sessionBody.addEventListener('change', event => {
@@ -3110,7 +3504,7 @@
 
       const keys = [...state.selectedSessionKeys];
       const changingCount = keys.filter(key => {
-        const current = state.projectAssignments.get(key);
+        const current = projectForKey(key);
         return current && current !== project;
       }).length;
       if (changingCount > 0) {

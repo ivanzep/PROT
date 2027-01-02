@@ -52,17 +52,18 @@ Useful parameters (pass the same way to `win-monitor.cmd`):
 .\win-monitor.ps1 -DryRun -Verbose              # watch idleSeconds live, once a second, nothing written
 ```
 
-If idle time never seems to register - the log shows only `active` sessions
-no matter how long you step away - the last of those is the fastest way to
-tell "the idle threshold genuinely hasn't been reached yet" apart from
-"something on the machine keeps resetting Windows' last-input timestamp."
-`GetLastInputInfo` (the API this uses) is systemwide and can't distinguish
-real keyboard/mouse input from anything else that synthesizes it - an RDP
-client, certain mouse/keyboard software, a "keep awake" utility - so a
-periodic nudge from one of those will silently keep `idleSeconds` from ever
-reaching the threshold. Watching the `-Verbose` output for a stretch you know
-you didn't touch the machine will show whether `idleSeconds` is climbing
-normally or getting reset from something other than you.
+Windows' last-input timestamp (`GetLastInputInfo`) can't tell a person from a
+program that sends input on a timer. On one real machine something did so every
+50 seconds, which kept idle time from ever reaching the threshold. The logger
+now ignores input that arrives as isolated blips at an even spacing: after five
+in a row it treats them as a timer, and counts idle time from the last input
+before they began. Anything lasting longer than 1.5 seconds, or arriving off
+that schedule, still counts as a person.
+
+`-Verbose` shows this happening: `raw` is Windows' own figure, `idle` is what
+the logger acts on, and `ignoring=input every 50.0s` means a timer was
+recognised. If `idle` still keeps resetting while you're away, the input isn't
+evenly spaced and the program sending it has to be found and turned off.
 
 ```
 win-monitor.cmd -IdleThresholdSeconds 120
@@ -231,15 +232,30 @@ comparing behavior against the original.
    select the whole range between them, or use the header checkbox to
    select/clear everything on screen.
 
-Assignments are **not** stored in the browser - they live only in a JSON file
-you explicitly export (**Export projects JSON** in the sidebar), keyed by each
-session's own start time/app/title so reloading the same logs plus that file
-always re-matches correctly, on this machine or any other. Use **Import
-projects JSON** to load one back in (or drop it onto the log dropzone, alongside
-or instead of log files - the viewer sniffs the content and routes it
-correctly either way). The sidebar shows **Unsaved** whenever assignments
-differ from the last exported/loaded file, as a reminder to export before
-closing the tab.
+Assignments are **not** stored in the browser, and not written into the
+`activity-*` logs either (the logger is still appending to today's). They live
+in one separate JSON file, keyed by each session's own start time/app/title, so
+the same logs plus that file always match up again on any machine.
+
+- **Save projects file** creates it. In Chrome, Edge or Vivaldi on a computer
+  every later change is then written to it automatically; the sidebar shows
+  **Saved to ...**.
+- **Open projects file** loads an existing one and carries on saving to it. Do
+  this once each time you open the viewer - the page can't reopen it by itself.
+- Keep the file somewhere like Documents. Chromium may refuse to let a page
+  write inside `AppData`, where the logs are.
+- Firefox and iPad browsers can't write to a file, so there **Save projects
+  file** downloads a copy and has to be used again after changes.
+
+Dropping the file onto the log dropzone also loads it, but doesn't link it for
+saving. To get projects into a spreadsheet, **Filtered sessions CSV** includes
+a project column.
+
+**Similar names** groups focus sessions whose file name or window title looks
+alike - `LA COSTA-ASSETS` and `la_costa_email_list` end up together - ignoring
+case, separators, dates, revision numbers and the program's own name. **Match**
+sets how alike they must be, **Sort by** orders by time, name or size, and the
+dropdown on a group assigns a project to all of its sessions in view.
 
 Filters (date range, session type, per-app and per-file checklists, minimum
 length, away threshold, text search) apply across every panel at once. Apps and

@@ -100,14 +100,14 @@ $ErrorActionPreference = 'Stop'
 # Win32 interop
 # --------------------------------------------------------------------------
 
-if (-not ('WinMonitor.Native' -as [type])) {
+if (-not ('WinMonitor.NativeV2' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Text;
 using System.Runtime.InteropServices;
 
 namespace WinMonitor {
-    public static class Native {
+    public static class NativeV2 {
         [DllImport("user32.dll")]
         public static extern IntPtr GetForegroundWindow();
 
@@ -153,14 +153,17 @@ namespace WinMonitor {
             return processId;
         }
 
-        /// <summary>Seconds since the last keyboard or mouse input, system wide.</summary>
-        public static double GetIdleSeconds() {
+        /// <summary>
+        /// { tick of the last keyboard or mouse input system wide, tick now },
+        /// both in GetTickCount milliseconds. InputFilter turns these into
+        /// idle seconds.
+        /// </summary>
+        public static uint[] GetInputTicks() {
             LASTINPUTINFO info = new LASTINPUTINFO();
             info.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
-            if (!GetLastInputInfo(ref info)) return 0;
-            // Unsigned subtraction so the 49.7-day GetTickCount wrap stays correct.
-            uint elapsed = unchecked(GetTickCount() - info.dwTime);
-            return elapsed / 1000.0;
+            bool ok = GetLastInputInfo(ref info);
+            uint now = GetTickCount();
+            return new uint[] { ok ? info.dwTime : now, now };
         }
 
         /// <summary>
@@ -173,6 +176,130 @@ namespace WinMonitor {
             if (desktop == IntPtr.Zero) return true;
             CloseDesktop(desktop);
             return false;
+        }
+    }
+}
+'@
+}
+
+# Windows' last-input timestamp cannot tell a person from a program that sends
+# a keystroke or nudges the mouse on a timer. On a real machine something did
+# exactly that every 50 seconds, so the raw idle time never got past 50s and
+# no idle session was ever logged. InputFilter discounts that one pattern:
+# isolated blips, evenly spaced. Everything else still counts as a person.
+#
+# Kept to C# 5 syntax and out of WinMonitor.NativeV2: Windows PowerShell 5.1
+# compiles with the old compiler, and a type once
+# loaded in a console cannot be redefined there (hence also the V2).
+if (-not ('WinMonitor.InputFilter' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+
+namespace WinMonitor {
+    public class InputFilter {
+        // Input lasting at least this long is a person: an automated nudge is
+        // one event, or a press and release a few milliseconds apart.
+        const long HumanBurstMs = 1500;
+        // How far apart two gaps may be and still count as "the same" timer.
+        const long ToleranceMs = 1000;
+        // Blips needed to call it a timer (four equal gaps in a row). Fewer
+        // would catch somebody paging through a document at a steady pace.
+        const int BlipsNeeded = 5;
+
+        readonly long joinMs;   // input closer together than this is one burst
+        bool started;
+        uint prevRaw;
+        long last;              // newest input seen, on an unwrapped ms clock
+        long burstStart;
+        long genuine;           // newest input believed to be a person
+        long beforeRun;         // what genuine was before the current blips
+        readonly List<long> blips = new List<long>();
+        long period;            // 0 until a timer has been recognised
+
+        public InputFilter(int pollMs) {
+            // Wider than the poll, or continuous typing sampled by a slow
+            // poll would itself look like evenly spaced blips.
+            joinMs = Math.Max(3000L, pollMs * 5L / 2);
+        }
+
+        /// <summary>Spacing of the recognised automated input; 0 if none.</summary>
+        public double PeriodSeconds { get { return period / 1000.0; } }
+
+        /// <summary>Seconds since a person last touched the machine.</summary>
+        public double Update(uint inputTick, uint nowTick) {
+            long elapsed = unchecked(nowTick - inputTick);
+            if (!started) {
+                started = true;
+                prevRaw = inputTick;
+                genuine = beforeRun = burstStart = last = 0;
+                return elapsed / 1000.0;
+            }
+
+            // Signed difference of the wrapping 32-bit ticks, so both the
+            // 49.7-day wrap and a timestamp that steps backwards are handled.
+            int step = unchecked((int)(inputTick - prevRaw));
+            if (step > 0) {
+                prevRaw = inputTick;
+                OnInput(last + step);
+            }
+            long now = last + unchecked((int)(nowTick - prevRaw));
+            return Math.Max(0, now - genuine) / 1000.0;
+        }
+
+        void OnInput(long t) {
+            bool sameBurst = t - last <= joinMs;
+            last = t;
+
+            if (sameBurst) {
+                if (t - burstStart < HumanBurstMs) {
+                    // Still could be the tail of one automated nudge; only
+                    // move genuine if the burst was being treated as real.
+                    if (genuine >= burstStart) genuine = t;
+                    return;
+                }
+                // Sustained input: a person, and any run of blips is over.
+                genuine = t;
+                blips.Clear();
+                return;
+            }
+
+            burstStart = t;
+
+            if (period > 0 && blips.Count > 0) {
+                long sinceBlip = t - blips[blips.Count - 1];
+                if (Math.Abs(sinceBlip - period) <= ToleranceMs) {
+                    blips[blips.Count - 1] = t;
+                    return;                     // on schedule: not a person
+                }
+                // Off schedule: believe it, and learn the rhythm again.
+                blips.Clear();
+            }
+            period = 0;
+
+            if (blips.Count == 0) beforeRun = genuine;
+            blips.Add(t);
+            genuine = t;                        // a person until proven otherwise
+
+            if (blips.Count > BlipsNeeded) {
+                beforeRun = blips[0];
+                blips.RemoveAt(0);
+            }
+            if (blips.Count < BlipsNeeded) return;
+
+            long shortest = long.MaxValue, longest = 0;
+            for (int i = 1; i < blips.Count; i++) {
+                long gap = blips[i] - blips[i - 1];
+                shortest = Math.Min(shortest, gap);
+                longest = Math.Max(longest, gap);
+            }
+            if (longest - shortest > ToleranceMs) return;
+
+            // A timer. None of these blips were a person, so idle time runs
+            // from whatever came before the first of them.
+            period = (blips[blips.Count - 1] - blips[0]) / (blips.Count - 1);
+            genuine = beforeRun;
+            blips.RemoveRange(0, blips.Count - 1);
         }
     }
 }
@@ -336,7 +463,7 @@ function Get-ProcessInfo {
 }
 
 function Get-ForegroundSnapshot {
-    $handle = [WinMonitor.Native]::GetForegroundWindow()
+    $handle = [WinMonitor.NativeV2]::GetForegroundWindow()
     $snapshot = @{
         Handle    = $handle
         Title     = ''
@@ -349,8 +476,8 @@ function Get-ForegroundSnapshot {
     }
     if ($handle -eq [IntPtr]::Zero) { return $snapshot }
 
-    $snapshot.Title = [WinMonitor.Native]::GetWindowTitle($handle)
-    $snapshot.ProcessId = [WinMonitor.Native]::GetWindowProcessId($handle)
+    $snapshot.Title = [WinMonitor.NativeV2]::GetWindowTitle($handle)
+    $snapshot.ProcessId = [WinMonitor.NativeV2]::GetWindowProcessId($handle)
 
     $process = Get-ProcessInfo -ProcessId $snapshot.ProcessId
     $snapshot.Process = $process.Name
@@ -510,9 +637,16 @@ function Step-Session {
     # Keep whichever window was on screen when the user walked away - that is
     # the thing left open, which is the point of the log.
     $carried = $Snapshot
-    if ($null -ne $Current) { $carried = $Current.Snapshot }
-    Close-Session -Session $Current -EndsAt $InputStopped
-    return @{ Type = $State; Key = $State; Start = $InputStopped; Snapshot = $carried }
+    $startsAt = $InputStopped
+    if ($null -ne $Current) {
+        $carried = $Current.Snapshot
+        # A window can change by itself after input stopped (a page finishing
+        # loading, a popup). Everything before this session is already in the
+        # log, so starting earlier than it would write overlapping rows.
+        if ($startsAt -lt $Current.Start) { $startsAt = $Current.Start }
+    }
+    Close-Session -Session $Current -EndsAt $startsAt
+    return @{ Type = $State; Key = $State; Start = $startsAt; Snapshot = $carried }
 }
 
 function Write-MonitorEvent {
@@ -594,6 +728,7 @@ Write-MonitorEvent -Event 'start' -Moment $startedAt
 
 $current = $null
 $pollMs = [int]($PollSeconds * 1000)
+$inputFilter = New-Object WinMonitor.InputFilter $pollMs
 
 try {
     while ($true) {
@@ -606,8 +741,9 @@ try {
         }
 
         $now = [datetimeoffset]::Now
-        $idleSeconds = [WinMonitor.Native]::GetIdleSeconds()
-        $isLocked = [WinMonitor.Native]::IsWorkstationLocked()
+        $ticks = [WinMonitor.NativeV2]::GetInputTicks()
+        $idleSeconds = $inputFilter.Update($ticks[0], $ticks[1])
+        $isLocked = [WinMonitor.NativeV2]::IsWorkstationLocked()
 
         $state = 'active'
         if ($isLocked) {
@@ -616,16 +752,13 @@ try {
             $state = 'idle'
         }
 
-        # Silent unless -Verbose is passed (a free common parameter from
-        # [CmdletBinding()]) - run `.\win-monitor.ps1 -DryRun -Verbose` to
-        # watch idleSeconds live, once a second, with nothing written to
-        # disk. This is the fastest way to tell "idle threshold not reached
-        # yet" apart from "GetLastInputInfo isn't seeing real idle time" -
-        # e.g. something on the machine (an RDP client, a mouse-jiggler-type
-        # utility, certain input drivers) periodically sending synthetic
-        # input, which resets Windows' systemwide last-input timestamp the
-        # same as real input would and this API cannot tell apart from it.
-        Write-Verbose ('idle={0:0.0}s / {1}s  locked={2}  state={3}' -f $idleSeconds, $IdleThresholdSeconds, $isLocked, $state)
+        # Silent unless -Verbose is passed. idle is what the logger acts on;
+        # raw is Windows' own figure. They differ while input arriving on a
+        # timer is being ignored, and "ignoring" gives its spacing.
+        Write-Verbose ('idle={0:0.0}s / {1}s  raw={2:0.0}s  ignoring={3}  locked={4}  state={5}' -f `
+            $idleSeconds, $IdleThresholdSeconds, ($ticks[1] - $ticks[0]) / 1000,
+            $(if ($inputFilter.PeriodSeconds -gt 0) { 'input every {0:0.0}s' -f $inputFilter.PeriodSeconds } else { 'nothing' }),
+            $isLocked, $state)
 
         $inputStopped = $now.AddSeconds(-$idleSeconds)
 
